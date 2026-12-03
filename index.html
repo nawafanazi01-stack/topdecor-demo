@@ -136,11 +136,13 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
    </div>
    <div class="sec" id="sW"><h2>الدولاب <label><input type="checkbox" id="wOn" checked> ضمن العرض</label></h2>
      <div class="g2">
-       <div class="f"><label for="wW">العرض (م)</label><input id="wW" type="number" step="0.05" min="0.8" max="6" value="2.4" inputmode="decimal"></div>
+       <div class="f"><label for="wW">العرض (م) · يتحسب من الأبواب</label><input id="wW" type="number" value="2.4" readonly tabindex="-1" style="background:transparent;font-weight:700"></div>
        <div class="f"><label for="wH">الارتفاع (م)</label><input id="wH" type="number" step="0.05" min="1.8" max="3" value="2.6" inputmode="decimal"></div>
      </div>
+     <div class="g2" style="margin-top:8px"><div class="f"><label>عدد الأبواب</label><div class="seg" id="wNd"></div></div><div class="f"><label>مقاس الباب</label><div class="seg" id="wDw"></div></div></div>
      <div class="f" style="margin-top:8px"><label>التشطيب</label><div class="seg" id="fin"></div></div>
      <div class="chk"><label><input type="checkbox" id="wGlass"> أبواب زجاج</label><label><input type="checkbox" id="wLed"> إضاءة ليد</label></div>
+     <div class="f" style="margin-top:8px"><label>تقسيم الدولاب من الداخل</label><div class="stp" id="wIn"></div><p class="note" id="wInN"></p></div>
      <div class="f" style="margin-top:6px"><label>لون الأبواب · <span id="dN"></span></label><div class="sw" id="swD"></div></div>
      <div class="f" style="margin-top:8px"><label>لون الهيكل والقطع · <span id="bN"></span></label><div class="sw" id="swB"></div></div>
    </div>
@@ -250,6 +252,7 @@ td select{min-height:40px;border:1px solid var(--line);border-radius:8px;backgro
 #cust{position:fixed;inset:0;z-index:20;background:rgba(20,16,12,.55);display:grid;place-items:center;padding:16px}
 #cust[hidden]{display:none}
 [hidden]{display:none!important}
+.stp{display:grid;gap:8px}.stp .r{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--bg)}.stp .r span{flex:1;font-weight:500}.stp .r b{min-width:28px;text-align:center;font-size:20px;font-variant-numeric:tabular-nums}.stp button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card,#fff);font-size:22px;line-height:1;color:var(--ink,inherit);cursor:pointer}.stp button:disabled{opacity:.35}.stp small{display:block;color:var(--mute);font-size:12px;font-weight:400}
 .spec{margin-top:10px;border:1px dashed var(--acc);border-radius:12px;padding:10px 12px}.spec textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px;font:inherit;resize:vertical}
 .clT{width:100%;border-collapse:collapse}.clT td,.clT th{padding:4px;border-bottom:1px solid var(--line);font-size:14px;text-align:start}.clT input[type=text],.clT input:not([type]){width:100%;min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:2px 6px;font:inherit}.clT input[type=color]{width:44px;height:38px;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--bg)}.clT input[type=checkbox]{width:22px;height:22px}
 .paper{background:#fffdf9;color:#2a211b;border-radius:18px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:clamp(18px,4vw,34px)}
@@ -292,20 +295,33 @@ const FAB=[['بيج',0xcbb8a0],['رمادي',0x8f8d8a],['أزرق ملكي',0x3f
 const FIN={mel:'ملبّس (كتالوج)',paint:'مدهون',egger:'إيقر'};
 const SIZES=['120','140','160','180','200'],DWS=['100','120','150'];
 const STAT={new:'جديد',sent:'مُرسل',won:'معمّد',lost:'ما تم'};
-const DEF_SELL={wM2:{mel:450,paint:675,egger:950},glass:50,led:50,bed:{120:1300,140:1500,160:1650,180:1800,200:2000},headWood:-200,dresser:{100:1000,120:1200,150:1450},ns:400,chair:300,maxDisc:10,valid:7,days:'14–21 يوم',co:{name:'',cr:'',vat:'',phone:'',addr:''}};
+const DEF_SELL={wM2:{mel:450,paint:675,egger:950},glass:50,led:50,bed:{120:1300,140:1500,160:1650,180:1800,200:2000},headWood:-200,dresser:{100:1000,120:1200,150:1450},ns:400,chair:300,drawer:200,rail:75,maxDisc:10,valid:7,days:'14–21 يوم',co:{name:'',cr:'',vat:'',phone:'',addr:''}};
 const TERMS={'50':'50% عند التعميد و50% قبل التركيب','100':'100% مقدم عند التعميد','30':'30% عند التعميد و70% قبل التركيب','tabby':'تقسيط تابي: 4 دفعات شهرية','tamara':'تقسيط تمارا: 4 دفعات شهرية','x':'شروط خاصة'};
 const TL={'50':'50% / 50%','30':'30% / 70%','100':'100% مقدم','tabby':'تابي','tamara':'تمارا','x':'شروط خاصة'};const BN={tabby:'تابي',tamara:'تمارا'};const isBN=q=>!!(q.pay&&BN[q.pay.terms]);
 const PAYS={none:'ما دفع',dep:'دفع عربون',full:'مدفوع بالكامل'};
-const DEF_COST={wM2:{mel:260,paint:340,egger:365},glass:30,led:25,bed:{120:560,140:640,160:700,180:770,200:840},headWood:-150,dresser:{100:540,120:625,150:740},ns:240,chair:150,comm:1,bnpl:6};
+const DEF_COST={wM2:{mel:260,paint:340,egger:365},glass:30,led:25,bed:{120:560,140:640,160:700,180:770,200:840},headWood:-150,dresser:{100:540,120:625,150:740},ns:240,chair:150,drawer:90,rail:25,comm:1,bnpl:6};
 let SELL=structuredClone(DEF_SELL),COST=null;
-const blank=()=>({cust:{type:'ind',name:'',phone:'',area:'',note:'',coName:'',cr:'',vat:'',addr:'',spec:'',specOk:false,specBy:'',specName:''},pay:{terms:'50',custom:'',paid:0},days:'',room:{L:4.5,W:4},w:{on:true,W:2.4,H:2.6,fin:'mel',glass:false,led:false,door:2,body:0},b:{on:true,size:'180',head:'up',fab:0},d:{on:true,w:'120',chair:true},ns:2,x:{del:0,dis:0}});
+const blank=()=>({cust:{type:'ind',name:'',phone:'',area:'',note:'',coName:'',cr:'',vat:'',addr:'',spec:'',specOk:false,specBy:'',specName:''},pay:{terms:'50',custom:'',paid:0},days:'',room:{L:4.5,W:4},w:{on:true,nd:4,dw:60,W:2.4,H:2.6,fin:'mel',glass:false,led:false,door:2,body:0,hang:1,dB:2,dT:0},b:{on:true,size:'180',head:'up',fab:0},d:{on:true,w:'120',chair:true},ns:2,x:{del:0,dis:0}});
 let Q=blank(),qId=null,qMeta=null;
 let myName='',admin=false,db=null,user=null,me=null,canWrite=true,JS=[],jobOpen=null,DL=null;
 
 /* ---------- pricing ---------- */
+const WIN=[['hang','تعليقة ملابس','عمود تعليق في قسم كامل'],['dB','دروج سفلية','تحت، على القاعدة'],['dT','دروج علوية','على ارتفاع الصدر، في الأقسام بدون تعليقة']];
+function wplan(w){const r0=Math.round,W=r0(w.W*1000),H=r0(w.H*1000),t=18,pl=80,n=+w.nd||Math.max(2,Math.round(w.W/0.6)),secs=Math.ceil(n/2),sw=r0((W-2*t-(secs-1)*t)/secs);
+  const iv=(v,d)=>{v=Math.round(v==null||v===''?d:+v);return isFinite(v)?v:d};
+  const hang=Math.max(0,Math.min(secs,iv(w.hang,1))),capB=secs*3,dB=Math.max(0,Math.min(capB,iv(w.dB,2))),capT=(secs-hang)*3,dT=Math.max(0,Math.min(capT,iv(w.dT,0)));
+  const bays=[...Array(secs)].map((_,i)=>({hang:i<hang,db:0,dt:0,shelves:[],dr:[],rod:null,drT:[]}));
+  for(let k=0;k<dB;k++)bays[k%secs].db++;const nh=bays.filter(b=>!b.hang);for(let k=0;k<dT;k++)nh[k%nh.length].dt++;
+  const base=pl+t,top=H-t,DH=196,G=4;let warn='';
+  const fill=(b,a,c)=>{const m=Math.max(0,Math.round((c-a)/380)-1);for(let i=1;i<=m;i++)b.shelves.push(r0(a+i*(c-a)/(m+1)))};
+  bays.forEach((b,i)=>{let y=base;for(let k=0;k<b.db;k++){b.dr.push(y);y+=DH+G}if(b.db){b.shelves.push(y);y+=t}
+    if(b.hang){const ts=H-400;b.shelves.push(ts);b.rod=ts-70;if(ts-y<900)warn='مساحة التعليق في القسم '+(i+1)+' أقل من 90 سم · قلّل الدروج السفلية'}
+    else{if(b.dt){const s0=Math.max(y,880);if(s0>y+300)fill(b,y,s0);if(s0>y||!b.db)b.shelves.push(s0);y=s0+t;for(let k=0;k<b.dt;k++){b.drT.push(y);y+=DH+G}b.shelves.push(y);y+=t}
+      fill(b,y,top)}});
+  return{W,H,t,pl,n,secs,sw,hang,dB,dT,capB,capT,bays,warn,shelves:bays.reduce((a,b)=>a+b.shelves.length,0)}}
 function lines(q,P){const L=[];
-  if(q.w.on){const a=q.w.W*q.w.H,r=(P.wM2[q.w.fin]||0)+(q.w.glass?P.glass:0)+(q.w.led?P.led:0);
-    L.push(['دولاب '+f2(q.w.W)+' × '+f2(q.w.H)+' م',`${FIN[q.w.fin]}، أبواب ${cN(q.w.door)}، هيكل ${cN(q.w.body)}${q.w.glass?'، أبواب زجاج':''}${q.w.led?'، إضاءة ليد':''}`,a*r])}
+  if(q.w.on){const a=q.w.W*q.w.H,r=(P.wM2[q.w.fin]||0)+(q.w.glass?P.glass:0)+(q.w.led?P.led:0),pl=wplan(q.w),ex=Math.max(0,pl.dB+pl.dT-2)*(+P.drawer||0)+Math.max(0,pl.hang-1)*(+P.rail||0);
+    L.push(['دولاب '+f2(q.w.W)+' × '+f2(q.w.H)+' م',`${FIN[q.w.fin]}، أبواب ${cN(q.w.door)}، هيكل ${cN(q.w.body)}${q.w.glass?'، أبواب زجاج':''}${q.w.led?'، إضاءة ليد':''}، تعليقة ملابس × ${pl.hang}، دروج سفلية × ${pl.dB}${pl.dT?'، دروج علوية × '+pl.dT:''}`,a*r+ex])}
   if(q.b.on)L.push(['سرير '+q.b.size+' × 200',(q.b.head==='up'?'رأس منجّد قماش '+FAB[q.b.fab][0]:'رأس خشب')+'، قاعدة ألواح',(P.bed[q.b.size]||0)+(q.b.head==='up'?0:P.headWood)]);
   if(q.d.on)L.push(['تسريحة '+q.d.w+' سم','أدراج سوفت كلوز + مراية، لون '+cN(q.w.body),P.dresser[q.d.w]||0]);
   if(q.d.on&&q.d.chair)L.push(['كرسي تسريحة','قماش '+FAB[q.b.fab][0],P.chair]);
@@ -333,19 +349,22 @@ const r0=Math.round;
 const bi=x=>Array.isArray(x)?`<span class="ar">${esc(x[0])}</span><span class="en" dir="ltr">${esc(x[1])}</span>`:esc(x);
 const cA=i=>{const c=CAT[i]||CAT[0];return[c[0],c[6]||CAT_EN[i]||c[0]]},cI=i=>{const c=CAT[i]||CAT[0],e=c[6]||CAT_EN[i]||c[0];return[c[0]+(c[3]?' · كتالوج: '+c[3]:'')+(c[4]?' · المورد: '+c[4]:''),e+(c[3]?' · Catalogue: '+c[3]:'')+(c[4]?' · Supplier: '+c[4]:'')]},fA=i=>[FAB[i][0],FAB_EN[i]||''];
 const daysEn=s=>String(daysOf(s)).replace(/أيام|يوم/g,'days').replace(/أسبوع|اسبوع/g,'week');
-function wardrobeSheet(s){const W=r0(s.w.W*1000),H=r0(s.w.H*1000),D=600,t=18,pl=80,n=Math.max(2,Math.round(s.w.W/0.6)),secs=Math.ceil(n/2),inT=W-2*t-(secs-1)*t,sw=r0(inT/secs),dH=H-pl-4,dW=r0(W/n-3),slide=Math.floor((D-100)/50)*50,glassN=s.w.glass?Math.floor(n/2):0,solidN=n-glassN,shelves=(secs-1)*4+2,hp=dH>2000?4:3;
+function wardrobeSheet(s){const p=wplan(s.w),{W,H,t,pl,n,secs,sw}=p,D=600,dH=H-pl-4,dW=r0(W/n-3),slide=Math.floor((D-100)/50)*50,glassN=s.w.glass?Math.floor(n/2):0,solidN=n-glassN,ND=p.dB+p.dT;
   const P=[[['جانب خارجي','Side panel'],2,H,D,P18,'L1'],[['سقف','Top'],1,W-2*t,D,P18,'L1'],[['أرضية','Bottom'],1,W-2*t,D-20,P18,'L1'],[['وزرة (قاعدة أمامية)','Plinth (front kick)'],1,W-2*t,pl,P18,'L1'],
-    secs>1?[['قاطع داخلي','Inner divider'],secs-1,H-pl-2*t,D-20,P18,'L1']:null,[['رف علوي (قسم التعليق)','Top shelf (hanging bay)'],1,sw-2,D-50,P18,'L1'],[['رف فوق الأدراج','Shelf above drawers'],1,sw-2,D-50,P18,'L1'],secs>1?[['رف (باقي الأقسام)','Shelf (other bays)'],(secs-1)*4,sw-2,D-50,P18,'L1']:null,
-    [['واجهة درج داخلي','Inner drawer front'],2,sw-4,196,P18,'ALL'],[['جنب درج','Drawer side'],4,slide,150,P18,'L1'],[['أمام وظهر درج داخلي','Drawer front/back (box)'],4,sw-62,150,P18,'L1'],[['قاع درج','Drawer bottom'],2,sw-26,slide,P4,'N'],
+    secs>1?[['قاطع داخلي','Inner divider'],secs-1,H-pl-2*t,D-20,P18,'L1']:null,p.shelves?[['رف','Shelf'],p.shelves,sw-2,D-50,P18,'L1']:null,
+    ND?[['واجهة درج داخلي','Inner drawer front'],ND,sw-4,196,P18,'ALL']:null,ND?[['جنب درج','Drawer side'],ND*2,slide,150,P18,'L1']:null,ND?[['أمام وظهر درج داخلي','Drawer front/back (box)'],ND*2,sw-62,150,P18,'L1']:null,ND?[['قاع درج','Drawer bottom'],ND,sw-26,slide,P4,'N']:null,
     solidN?[['باب','Door'],solidN,dH,dW,P18,'ALL']:null,glassN?[['إطار باب زجاج (قائم)','Glass door frame (stile)'],glassN*2,dH,60,P18,'ALL']:null,glassN?[['إطار باب زجاج (عارضة)','Glass door frame (rail)'],glassN*2,dW-120,60,P18,'ALL']:null,
     [['ظهر','Back panel'],Math.ceil(W/1200),r0(W/Math.ceil(W/1200)),H-pl,P4,'N']].filter(Boolean);
-  const HW=[[['مفصلة سوفت كلوز (كوب 35 مم)','Soft-close hinge (35 mm cup)'],n*hp,[`${hp} لكل باب`,`${hp} per door`]],[['سكة درج سوفت كلوز (زوج)','Soft-close drawer runner (pair)'],2,[`طول ${slide} مم`,`${slide} mm long`]],[['مقبض باب','Door handle'],n,[`على ارتفاع ~${r0(H*0.45)} مم`,`at ~${r0(H*0.45)} mm height`]],[['مقبض/حفرة درج','Drawer handle / grip'],2,['','']],[['عمود تعليق','Hanging rail'],1,[`طول ${sw-4} مم + 2 حامل`,`${sw-4} mm + 2 brackets`]],[['حامل رف (مسمار رف)','Shelf pin'],shelves*4,['4 لكل رف','4 per shelf']],[['وصلة تجميع (كام + مسمار)','Cam lock + dowel'],8+(secs-1)*4,['','']],glassN?[['زجاج 4 مم','Glass 4 mm'],glassN,[`${dW-100} × ${dH-100} مم`,`${dW-100} × ${dH-100} mm`]]:null,s.w.led?[['بروفايل ليد + شريط','LED profile + strip'],secs,[`${sw-20} مم لكل قسم + محوّل`,`${sw-20} mm per bay + driver`]]:null].filter(Boolean);
+  const hp=dH>2000?4:3;
+  const HW=[[['مفصلة سوفت كلوز (كوب 35 مم)','Soft-close hinge (35 mm cup)'],n*hp,[`${hp} لكل باب`,`${hp} per door`]],ND?[['سكة درج سوفت كلوز (زوج)','Soft-close drawer runner (pair)'],ND,[`طول ${slide} مم`,`${slide} mm long`]]:null,[['مقبض باب','Door handle'],n,[`على ارتفاع ~${r0(H*0.45)} مم`,`at ~${r0(H*0.45)} mm height`]],ND?[['مقبض/حفرة درج','Drawer handle / grip'],ND,['','']]:null,p.hang?[['عمود تعليق','Hanging rail'],p.hang,[`طول ${sw-4} مم + 2 حامل لكل عمود`,`${sw-4} mm + 2 brackets each`]]:null,p.shelves?[['حامل رف (مسمار رف)','Shelf pin'],p.shelves*4,['4 لكل رف','4 per shelf']]:null,[['وصلة تجميع (كام + مسمار)','Cam lock + dowel'],8+(secs-1)*4,['','']],glassN?[['زجاج 4 مم','Glass 4 mm'],glassN,[`${dW-100} × ${dH-100} مم`,`${dW-100} × ${dH-100} mm`]]:null,s.w.led?[['بروفايل ليد + شريط','LED profile + strip'],secs,[`${sw-20} مم لكل قسم + محوّل`,`${sw-20} mm per bay + driver`]]:null].filter(Boolean);
+  const bayTxt=p.bays.map((b,i)=>[`القسم ${i+1}: `+[b.hang?'تعليقة (العمود على '+b.rod+' مم)':'',b.db?b.db+' دروج سفلية':'',b.dt?b.dt+' دروج علوية (من '+b.drT[0]+' مم)':'',b.shelves.length+' رفوف'].filter(Boolean).join(' + '),`Bay ${i+1}: `+[b.hang?'hanging (rail at '+b.rod+' mm)':'',b.db?b.db+' bottom drawers':'',b.dt?b.dt+' upper drawers (from '+b.drT[0]+' mm)':'',b.shelves.length+' shelves'].filter(Boolean).join(' + ')]);
   const kv=[[['المقاس الكلي','Overall size'],[`${W} × ${H} × ${D} مم (عرض × ارتفاع × عمق)`,`${W} × ${H} × ${D} mm (W × H × D)`]],[['التشطيب','Finish'],[FIN[s.w.fin],FIN_EN[s.w.fin]]],[['لون الأبواب','Door colour'],cI(s.w.door)],[['لون الهيكل','Carcass colour'],cI(s.w.body)],
     [['الأبواب','Doors'],[`${n} أبواب · مقاس الباب ${dW} × ${dH} مم · مسافة 3 مم`+(glassN?` · ${glassN} زجاج (الأبواب الزوجية)`:''),`${n} doors · door ${dW} × ${dH} mm · 3 mm gap`+(glassN?` · ${glassN} glass (even doors)`:'')]],
     [['الأقسام','Bays'],[`${secs} أقسام · العرض الداخلي للقسم ${sw} مم`,`${secs} bays · inner width ${sw} mm each`]],
-    [['التقسيم','Layout'],[`القسم 1 (يمين الواقف قدامه): رف علوي على 400 مم من السقف + عمود تعليق + درجين داخلي 196 مم + رف فوقها على 550 مم`+(secs>1?' · باقي الأقسام: 4 رفوف متساوية':''),`Bay 1 (right side, facing it): top shelf 400 mm below top + hanging rail + 2 inner drawers 196 mm + shelf at 550 mm`+(secs>1?' · other bays: 4 equal shelves':'')]],
+    [['من الداخل','Interior'],[`تعليقة ملابس × ${p.hang} · دروج سفلية × ${p.dB} · دروج علوية × ${p.dT} (الدرج 196 مم)`,`Hanging rails × ${p.hang} · bottom drawers × ${p.dB} · upper drawers × ${p.dT} (drawer 196 mm)`]],
+    ...bayTxt.map((x,i)=>[i?['','']:['التقسيم','Layout'],x]),
     [['القاعدة','Base'],[`وزرة ${pl} مم`,`${pl} mm plinth`]],[['الليد','LED'],s.w.led?['بروفايل تحت السقف في كل قسم','Profile under top in each bay']:['لا','No']]];
-  return{t:['الدولاب','Wardrobe'],kv,P,HW,svg:svgWardrobe(W,H,pl,secs,sw,t,n),note:['التأكد من قياس الجدار في الموقع قبل القص. القسم 1 هو القسم الأيمن للواقف قدام الدولاب.','Check the wall size on site before cutting. Bay 1 is the right-hand bay when facing the wardrobe.']}}
+  return{t:['الدولاب','Wardrobe'],kv,P,HW,svg:svgWardrobe(p),note:['التأكد من قياس الجدار في الموقع قبل القص. القسم 1 هو القسم الأيمن للواقف قدام الدولاب. الارتفاعات من الأرض.','Check the wall size on site before cutting. Bay 1 is the right-hand bay when facing the wardrobe. Heights are from the floor.']}}
 function bedSheet(s){const S=+s.b.size*10,up=s.b.head==='up',hb=1100,fb=fA(s.b.fab),bc=cA(s.w.body);
   const P=[[['جنب السرير','Bed side rail'],2,2036,300,up?PRAW:P18,up?'N':'L1W1'],[['رجل السرير (قدّام)','Foot rail'],1,S,300,up?PRAW:P18,up?'N':'L1'],[['عارضة الرأس (خلف)','Head rail (back)'],1,S,300,up?PRAW:P18,'N'],[['عارضة وسطى','Centre beam'],1,2000,120,PRAW,'N'],[['قاعدة المرتبة','Mattress base'],2,S-10,995,PRAW,'N'],
     up?[['ظهر رأس السرير (للتنجيد)','Headboard backing (to upholster)'],1,S+80,hb,PRAW,'N']:[['رأس السرير','Headboard'],1,S+80,hb,P18,'ALL']];
@@ -372,17 +391,20 @@ const tx2=(x,y,ar,en,o='')=>`<text x="${x}" y="${y}" text-anchor="middle" stroke
 const dimH=(x1,x2,y,txt)=>`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#b9773c"/><line x1="${x1}" y1="${y-5}" x2="${x1}" y2="${y+5}" stroke="#b9773c"/><line x1="${x2}" y1="${y-5}" x2="${x2}" y2="${y+5}" stroke="#b9773c"/><text x="${(x1+x2)/2}" y="${y-4}" text-anchor="middle" fill="#b9773c" stroke="none" direction="ltr">${txt}</text>`;
 const dimV=(x,y1,y2,txt)=>`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="#b9773c"/><line x1="${x-5}" y1="${y1}" x2="${x+5}" y2="${y1}" stroke="#b9773c"/><line x1="${x-5}" y1="${y2}" x2="${x+5}" y2="${y2}" stroke="#b9773c"/><text x="${x+6}" y="${(y1+y2)/2}" fill="#b9773c" stroke="none" direction="ltr" transform="rotate(-90 ${x+6} ${(y1+y2)/2})" text-anchor="middle" dy="10">${txt}</text>`;
 const cap2=(ar,en)=>`<p class="cap">${ar}<br><span dir="ltr">${en}</span></p>`;
-function svgWardrobe(W,H,pl,secs,sw,t,n){const s=Math.min(520/W,380/H),ox=40,oy=30,X=v=>ox+v*s,Y=v=>oy+(H-v)*s;let g=`<rect x="${X(0)}" y="${Y(H)}" width="${W*s}" height="${H*s}" stroke-width="2"/>`;
+function svgWardrobe(p){const{W,H,pl,secs,sw,t,n}=p,s=Math.min(520/W,380/H),ox=40,oy=30,X=v=>ox+v*s,Y=v=>oy+(H-v)*s;let g=`<rect x="${X(0)}" y="${Y(H)}" width="${W*s}" height="${H*s}" stroke-width="2"/>`;
   g+=`<line x1="${X(0)}" y1="${Y(pl)}" x2="${X(W)}" y2="${Y(pl)}"/>`;
-  for(let i=0;i<secs;i++){const x0=t+i*(sw+t);if(i>0)g+=`<rect x="${X(x0-t)}" y="${Y(H-t)}" width="${t*s}" height="${(H-pl-2*t)*s}" fill="#e9e1d4"/>`;
-    if(i===0){g+=`<line x1="${X(x0)}" y1="${Y(H-400)}" x2="${X(x0+sw)}" y2="${Y(H-400)}" stroke-width="2"/><line x1="${X(x0+10)}" y1="${Y(H-470)}" x2="${X(x0+sw-10)}" y2="${Y(H-470)}" stroke="#76695e" stroke-dasharray="6 3"/>`+tx2(X(x0+sw/2),Y(H-470)+14,'عمود تعليق','Hanging rail','fill="#76695e"');
-      g+=`<line x1="${X(x0)}" y1="${Y(550)}" x2="${X(x0+sw)}" y2="${Y(550)}" stroke-width="2"/><rect x="${X(x0+2)}" y="${Y(pl+18+196*2+4)}" width="${(sw-4)*s}" height="${196*s}" fill="#f1e6d8"/><rect x="${X(x0+2)}" y="${Y(pl+18+196)}" width="${(sw-4)*s}" height="${196*s}" fill="#f1e6d8"/>`+tx2(X(x0+sw/2),Y(pl+18+196)+11,'درجين 196','2 drawers 196');
-      g+=tx2(X(x0+sw/2),Y(H/2+300),'قسم 1','Bay 1','font-weight="700"')}
-    else{for(let k=1;k<=4;k++){const yy=pl+18+k*(H-pl-36)/5;g+=`<line x1="${X(x0)}" y1="${Y(yy)}" x2="${X(x0+sw)}" y2="${Y(yy)}" stroke-width="2"/>`}g+=tx2(X(x0+sw/2),Y(H-160),'قسم '+(i+1),'Bay '+(i+1),'font-weight="700"')}
-    g+=dimH(X(x0),X(x0+sw),oy-8,sw)}
+  p.bays.forEach((b,i)=>{const x0=t+i*(sw+t);if(i>0)g+=`<rect x="${X(x0-t)}" y="${Y(H-t)}" width="${t*s}" height="${(H-pl-2*t)*s}" fill="#e9e1d4"/>`;
+    b.shelves.forEach(y=>g+=`<line x1="${X(x0)}" y1="${Y(y)}" x2="${X(x0+sw)}" y2="${Y(y)}" stroke-width="2"/>`);
+    b.dr.concat(b.drT).forEach(y=>g+=`<rect x="${X(x0+2)}" y="${Y(y+196)}" width="${(sw-4)*s}" height="${196*s}" fill="#f1e6d8"/><line x1="${X(x0+sw/2-40)}" y1="${Y(y+98)}" x2="${X(x0+sw/2+40)}" y2="${Y(y+98)}" stroke-width="2"/>`);
+    if(b.rod)g+=`<line x1="${X(x0+10)}" y1="${Y(b.rod)}" x2="${X(x0+sw-10)}" y2="${Y(b.rod)}" stroke="#76695e" stroke-width="3"/>`+tx2(X(x0+sw/2),Y(b.rod)+16,'تعليقة','Hanging','fill="#76695e"');
+    if(b.db)g+=`<text x="${X(x0+sw-6)}" y="${Y(b.dr[b.dr.length-1]+196)-3}" text-anchor="end" fill="#b9773c" stroke="none" font-size="10" direction="ltr">${b.dr[b.dr.length-1]+196}</text>`;
+    if(b.dt)g+=`<text x="${X(x0+sw-6)}" y="${Y(b.drT[0])+11}" text-anchor="end" fill="#b9773c" stroke="none" font-size="10" direction="ltr">${b.drT[0]}</text>`;
+    const ly=b.rod?Math.max(b.rod-500,(b.dr.length?b.dr[b.dr.length-1]+260:300)):(H-160);
+    g+=tx2(X(x0+sw/2),Y(b.rod?ly:H-140),'قسم '+(i+1),'Bay '+(i+1),'font-weight="700"');
+    g+=dimH(X(x0),X(x0+sw),oy-8,sw)});
   for(let i=1;i<n;i++)g+=`<line x1="${X(W/n*i)}" y1="${Y(H-8)}" x2="${X(W/n*i)}" y2="${Y(pl+4)}" stroke="#b9773c" stroke-dasharray="3 5" stroke-width=".8"/>`;
   g+=dimH(X(0),X(W),Y(0)+22,W+' mm')+dimV(X(W)+18,Y(H),Y(0),H+' mm')+dimV(X(0)-16,Y(pl),Y(0),pl);
-  return SV(W*s+90,H*s+70,g)+cap2('منظر أمامي بدون أبواب · الخطوط المتقطعة = أماكن الأبواب · المقاسات بالمليمتر','Front view without doors · dashed lines = door positions · all sizes in mm')}
+  return SV(W*s+90,H*s+70,g)+cap2('منظر أمامي بدون أبواب · المربعات = الدروج · الخط الغامق = عمود التعليق · الأرقام البرتقالية ارتفاعات من الأرض بالمليمتر','Front view without doors · boxes = drawers · thick line = hanging rail · orange numbers = heights from floor in mm')}
 function svgBed(S,hb){const s=Math.min(360/(S+36),300/2136),ox=40,oy=20,W=(S+36)*s,L=2036*s;return SV(W+110,L+80,`<rect x="${ox}" y="${oy+20}" width="${W}" height="${L}" stroke-width="2"/><rect x="${ox+18*s}" y="${oy+20+18*s}" width="${S*s}" height="${2000*s}" fill="#f1e6d8"/><rect x="${ox-22*s}" y="${oy}" width="${W+44*s}" height="20" fill="#cbb8a0"/><text x="${ox+W/2}" y="${oy+14}" text-anchor="middle" stroke="none" fill="#2a211b">رأس السرير · Headboard ${S+80} × ${hb}</text>`+tx2(ox+W/2,oy+20+L/2,`المرتبة ${S} × 2000`,`Mattress ${S} × 2000`)+dimH(ox,ox+W,oy+L+44,(S+36)+' mm')+dimV(ox+W+18,oy+20,oy+20+L,'2036 mm'))+cap2('منظر من فوق · المقاسات بالمليمتر','Top view · all sizes in mm')}
 function svgDresser(w,H,fh){const s=Math.min(420/w,300/(H+850)),ox=40,oy=20,X=v=>ox+v*s,Y=v=>oy+(H+850-v)*s;let g=`<rect x="${X(150)}" y="${Y(H+850)}" width="${(w-300)*s}" height="${800*s}" fill="#e7eef2"/>`+tx2(X(w/2),Y(H+450),`مراية ${w-300} × 800`,`Mirror ${w-300} × 800`)+`<rect x="${X(0)}" y="${Y(H)}" width="${w*s}" height="${H*s}" stroke-width="2"/>`;
   for(let i=0;i<3;i++){const y0=60+4+i*(fh+4);g+=`<rect x="${X(2)}" y="${Y(y0+fh)}" width="${(w-4)*s}" height="${fh*s}" fill="#f1e6d8"/><line x1="${X(w/2-60)}" y1="${Y(y0+fh/2)}" x2="${X(w/2+60)}" y2="${Y(y0+fh/2)}" stroke-width="3"/>`}
@@ -439,6 +461,7 @@ const TX={
  wall:cvTex(g=>{g.fillStyle='#f4efe7';g.fillRect(0,0,512,512);for(let i=0;i<6000;i++){g.fillStyle=`rgba(0,0,0,${.012+rnd()*.012})`;g.fillRect(rnd()*512,rnd()*512,2,2)}},2)};
 function finishMat(m,i){if(!CAT[i])i=0;const w=!!CAT[i][2];const t=w?TX.wood:TX.solid;if(m.map!==t){m.map=t;m.needsUpdate=true}m.color.setHex(CAT[i][1]);m.roughness=w?.62:.5}
 const floorM=new THREE.MeshStandardMaterial({map:TX.floor,roughness:.55}),wallM=new THREE.MeshStandardMaterial({map:TX.wall,roughness:.95});
+const CLO=[0x8b9bb4,0xd8d0c4,0x6e7f6a,0xb9a38a,0x3d4652,0xe9e4dc].map(c=>Mat(c,.95));
 const doorM=Mat(CAT[2][1],.55),bodyM=Mat(CAT[0][1],.55),fabM=new THREE.MeshStandardMaterial({color:FAB[0][1],roughness:.98,map:TX.fab}),inM=Mat(0xf4f2ee,.6),metal=Mat(0xb8a07a,.3,.7),glassM=new THREE.MeshStandardMaterial({color:0xb9cbd6,roughness:.1,metalness:.2,transparent:true,opacity:.45}),ledM=new THREE.MeshStandardMaterial({color:0xfff2d0,emissive:0xffe0a0,emissiveIntensity:1.2});
 function box(w,h,d,mat,x,y,z,par){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y+h/2,z);m.castShadow=m.receiveShadow=true;par.add(m);return m}
 function tag(t,x,y,z,s=.15){const c=document.createElement('canvas'),g=c.getContext('2d'),fs=56;g.font=`800 ${fs}px Tajawal,sans-serif`;const w=Math.ceil(g.measureText(t).width)+48;c.width=w;c.height=fs+30;g.font=`800 ${fs}px Tajawal,sans-serif`;g.direction='rtl';g.fillStyle='rgba(185,119,60,.95)';g.beginPath();g.moveTo(20,0);g.arcTo(w,0,w,c.height,20);g.arcTo(w,c.height,0,c.height,20);g.arcTo(0,c.height,0,0,20);g.arcTo(0,0,w,0,20);g.fill();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,c.height/2+3);const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false}));sp.renderOrder=9;sp.scale.set(s*w/c.height,s,1);sp.position.set(x,y,z);return sp}
@@ -453,13 +476,17 @@ function build(){
   G.add(tag(f2(L)+' م',L/2,0.05,D+0.15,.13));G.add(tag(f2(D)+' م',L+0.2,0.05,D/2,.13));
   /* wardrobe on left wall */
   let warn='';
-  if(Q.w.on){const W=+Q.w.W,H=+Q.w.H,dp=0.6,t=0.018,z0=0.3,n=Math.max(2,Math.round(W/0.6)),secs=Math.ceil(n/2),dw=W/n,sw=(W-2*t)/secs;
+  if(Q.w.on){const W=+Q.w.W,H=+Q.w.H,dp=0.6,t=0.018,z0=0.3,n=+Q.w.nd||Math.max(2,Math.round(W/0.6)),secs=Math.ceil(n/2),dw=W/n,sw=(W-2*t)/secs;
     if(z0+W>D)warn='الدولاب أطول من الجدار ('+f2(W)+' م والمتاح '+f2(D-z0)+' م)';
     const wg=new THREE.Group();G.add(wg);
     box(dp,H,t,bodyM,dp/2,0,z0+t/2,wg);box(dp,H,t,bodyM,dp/2,0,z0+W-t/2,wg);box(dp,t,W,bodyM,dp/2,H-t,z0+W/2,wg);box(dp,t,W,bodyM,dp/2,0.08,z0+W/2,wg);box(0.02,0.08,W,bodyM,dp-0.05,0,z0+W/2,wg);box(0.006,H,W,inM,0.003,0,z0+W/2,wg);
-    for(let s=0;s<secs;s++){const zc=z0+t+sw*s+sw/2;if(s>0)box(dp-0.02,H-0.1-t,t,bodyM,dp/2-0.01,0.08+t,z0+t+sw*s,wg);
-      if(s===0){box(dp-0.05,t,sw-t,inM,dp/2-0.02,H-0.45,zc,wg);const rod=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,sw-0.04,12),metal);rod.rotation.x=Math.PI/2;rod.position.set(dp/2,H-0.53,zc);wg.add(rod);for(let k=0;k<2;k++)box(dp-0.08,0.2,sw-0.04,doorM,dp/2-0.02,0.1+k*0.22,zc,wg);box(dp-0.05,t,sw-t,inM,dp/2-0.02,0.55,zc,wg)}
-      else for(let k=1;k<=4;k++)box(dp-0.05,t,sw-t,inM,dp/2-0.02,0.1+k*(H-0.2)/5,zc,wg);
+    const WP=wplan(Q.w);if(WP.warn)warn=warn||WP.warn;
+    for(let s=0;s<secs;s++){const zc=z0+t+sw*s+sw/2,b=WP.bays[s];if(s>0)box(dp-0.02,H-0.1-t,t,bodyM,dp/2-0.01,0.08+t,z0+t+sw*s,wg);
+      b.shelves.forEach(y=>box(dp-0.05,t,sw-t,inM,dp/2-0.02,y/1000,zc,wg));
+      b.dr.concat(b.drT).forEach(y=>{box(dp-0.08,0.196,sw-0.04,doorM,dp/2-0.02,y/1000,zc,wg);box(0.012,0.014,Math.min(0.16,sw*0.3),metal,dp-0.055,y/1000+0.09,zc,wg)});
+      if(b.rod){const ry=b.rod/1000,rod=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,sw-0.04,12),metal);rod.rotation.x=Math.PI/2;rod.position.set(dp/2,ry,zc);wg.add(rod);
+        const below=Math.max(0.1,...b.shelves.filter(v=>v/1000<ry-0.05).map(v=>v/1000+t)),len=Math.max(0.3,Math.min(1.0,ry-below-0.06)),cnt=Math.max(2,Math.floor((sw-0.12)/0.075));
+        for(let k=0;k<cnt;k++)box(0.44,len*(0.75+((k*37)%5)/20),0.022,CLO[k%CLO.length],dp/2,ry-0.02-len*(0.75+((k*37)%5)/20),z0+t+sw*s+0.07+k*((sw-0.14)/(cnt-1||1)),wg)}
       if(Q.w.led)box(0.02,0.015,sw-0.06,ledM,dp-0.06,H-t-0.02,zc,wg)}
     for(let i=0;i<n;i++){const left=i%2===0,piv=new THREE.Group();piv.position.set(dp+0.01,0.1,z0+(left?i*dw:(i+1)*dw));wg.add(piv);const dz=left?dw/2:-dw/2;
       if(Q.w.glass&&i%2===1){box(0.018,H-0.12,0.06,doorM,0.009,0,left?0.03:-0.03,piv);box(0.018,H-0.12,0.06,doorM,0.009,0,left?dw-0.034:-(dw-0.034),piv);box(0.018,0.06,dw-0.004,doorM,0.009,0,dz,piv);box(0.018,0.06,dw-0.004,doorM,0.009,H-0.18,dz,piv);box(0.008,H-0.24,dw-0.12,glassM,0.009,0.06,dz,piv)}
@@ -502,6 +529,9 @@ function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;
 /* ---------- form ---------- */
 function seg(el,opts,get,set){el.innerHTML=opts.map(([v,t])=>`<button data-v="${v}">${t}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);refresh()};el._sync=()=>el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===String(get())))}
 function sw(el,list,get,set,nameEl){el._args=[list,get,set,nameEl];el.innerHTML=list.map((c,i)=>c[5]&&i!==get()?'':`<button aria-label="${esc(c[0])}" title="${esc(c[0]+(c[3]?' · '+c[3]:''))}" data-i="${i}" style="background:#${c[1].toString(16).padStart(6,'0')}"></button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(+b.dataset.i);refresh()};el._sync=()=>{el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.i===get()));const c=list[get()]||list[0];nameEl.textContent=c[0]+(c[3]?' · '+c[3]:'')}}
+const syncW=()=>{Q.w.W=Math.round((+Q.w.nd||4)*(+Q.w.dw||60))/100;$('#wW').value=f2(Q.w.W)};
+seg($('#wNd'),[2,4,6,8].map(v=>[v,v+' أبواب']),()=>Q.w.nd,v=>{Q.w.nd=+v;syncW()});
+seg($('#wDw'),[40,50,60].map(v=>[v,v+' سم']),()=>Q.w.dw,v=>{Q.w.dw=+v;syncW()});
 seg($('#fin'),Object.entries(FIN),()=>Q.w.fin,v=>Q.w.fin=v);
 seg($('#bSize'),SIZES.map(s=>[s,s+' × 200']),()=>Q.b.size,v=>Q.b.size=v);
 seg($('#bHead'),[['up','منجّد'],['wood','خشب']],()=>Q.b.head,v=>Q.b.head=v);
@@ -515,7 +545,7 @@ const getP=(p)=>p.split('.').reduce((o,k)=>o==null?'':o[k],Q)??'',setP=(p,v)=>{c
 let bt=null;
 binds.forEach(([id,p,num])=>$('#'+id).addEventListener('input',e=>{let v=e.target.value;if(num){v=parseFloat(v);if(!isFinite(v))return}setP(p,v);clearTimeout(bt);bt=setTimeout(refresh,num?250:0)}));
 [['wOn','w.on'],['bOn','b.on'],['dOn','d.on'],['wGlass','w.glass'],['wLed','w.led'],['chair','d.chair']].forEach(([id,p])=>$('#'+id).addEventListener('change',e=>{setP(p,e.target.checked);refresh()}));
-function fill(){binds.forEach(([id,p])=>$('#'+id).value=getP(p));$('#xCode').value=Q.x.cp?Q.x.cp.code:'';$('#cSpecOk').checked=!!Q.cust.specOk;[['wOn','w.on'],['bOn','b.on'],['dOn','d.on'],['wGlass','w.glass'],['wLed','w.led'],['chair','d.chair']].forEach(([id,p])=>$('#'+id).checked=!!getP(p))}
+function fill(){if(!Q.w.nd||!Q.w.dw){const W=+Q.w.W||2.4,nd=[2,4,6,8].reduce((a,b)=>Math.abs(b-W/0.55)<Math.abs(a-W/0.55)?b:a,4);Q.w.nd=nd;Q.w.dw=[40,50,60].reduce((a,b)=>Math.abs(b-W*100/nd)<Math.abs(a-W*100/nd)?b:a,60)}Q.w.W=Math.round(Q.w.nd*Q.w.dw)/100;binds.forEach(([id,p])=>$('#'+id).value=getP(p));$('#xCode').value=Q.x.cp?Q.x.cp.code:'';$('#cSpecOk').checked=!!Q.cust.specOk;[['wOn','w.on'],['bOn','b.on'],['dOn','d.on'],['wGlass','w.glass'],['wLed','w.led'],['chair','d.chair']].forEach(([id,p])=>$('#'+id).checked=!!getP(p))}
 function refresh(){
   $$('.seg,.sw').forEach(el=>el._sync&&el._sync());
   $('#sW').querySelectorAll('.g2,.f,.chk').forEach(x=>x.classList.toggle('off',!Q.w.on));$('#sB').querySelectorAll('.f').forEach(x=>x.classList.toggle('off',!Q.b.on));$('#sD').querySelectorAll('.f,.chk').forEach(x=>x.classList.toggle('off',!Q.d.on));
@@ -525,7 +555,7 @@ function refresh(){
   const co=Q.cust.type==='co';$('#coBox').hidden=!co;$('#cNoteBox').hidden=!co;{const sp=(Q.cust.spec||'').trim();$('#cSpecOkBox').hidden=!sp;$('#cSpecN').textContent=sp?(Q.cust.specOk?'✓ مسجّل على '+(Q.cust.specName||myName||'المندوب')+' · يطلع في أمر التشغيل':'لازم تأكد مسؤوليتك عن الطلب قبل الحفظ'):'';$('#cSpecN').style.color=sp&&!Q.cust.specOk?'#a5402d':''}$('#cNameL').textContent=co?'الشخص المسؤول':'الاسم';$('#pCustomBox').hidden=Q.pay.terms!=='x';
   const pct=t.sub?t.dis/t.sub*100:0,ok=disOk(t);$('#disN').textContent=(t.dis?`الخصم ${pct.toFixed(1)}% · `:'')+`الحد المسموح ${SELL.maxDisc}%`+(ok?'':' · الخصم أكبر من المسموح، العرض ما ينحفظ');$('#disN').style.color=ok?'':'#a5402d';
   const bn=isBN(Q);$('#bnplBox').hidden=!bn;$('#pPaid').disabled=bn;if(bn){$('#bnplL').textContent=`انقبلت عملية العميل في تطبيق ${BN[Q.pay.terms]}`;$('#bnplOk').checked=!!Q.pay.bnpl;const want=Q.pay.bnpl?t.total:0;if(+Q.pay.paid!==want){Q.pay.paid=want;$('#pPaid').value=want}}
-  renderDue(t);renderCp(t);
+  renderDue(t);renderCp(t);renderWIn();
   const py=payOf(Q,t);$('#payN').textContent=`المتبقي ${f0(py.rem)} ريال · ${PAYS[py.st]}`+(bn&&Q.pay.bnpl?` · ${BN[Q.pay.terms]} تحوّل المبلغ كامل للمحل`:'');
   const c=costOf(Q,t);$('#own').hidden=!c;if(c)$('#own').innerHTML=`للمالك بس · تكلفة الخامات <b>${f0(c.c)}</b> · العمولة <b>${f0(c.comm)}</b>${c.fee?` · رسوم ${BN[Q.pay.terms]} <b>${f0(c.fee)}</b>`:''} · الهامش <b>${f0(c.m)} ريال (${Math.round(c.pct)}%)</b> · الصافي بدون ضريبة <b>${f0(c.net)}</b>`;
   $('#qNo').textContent=qMeta?`عرض ${qMeta.no}`:'عرض جديد (ما انحفظ)';$('#qSt').hidden=!qMeta;if(qMeta)$('#qSt').value=qMeta.status;renderProd();
@@ -603,6 +633,10 @@ $('#clAdd').onclick=()=>{$('#clRows').insertAdjacentHTML('beforeend',clRow(['',0
 $('#clSave').onclick=async()=>{const arr=[...$('#clRows').querySelectorAll('tr')].map(tr=>{const o={};tr.querySelectorAll('[data-k]').forEach(i=>o[i.dataset.k]=i.type==='checkbox'?i.checked:i.value.trim());return o});
   const n=arr.length;while(arr.length>CAT.length&&!arr[arr.length-1].name)arr.pop();if(arr.some(o=>!o.name)){$('#pMsg').textContent='كل لون يحتاج اسم';return}
   const o=structuredClone(SELL);o.colors=arr;try{await db.doc('config/prices').set(o);$('#pMsg').textContent='انحفظت الألوان ('+arr.length+')'}catch(e){$('#pMsg').textContent='ما انحفظت الألوان'}};
+function renderWIn(){const p=wplan(Q.w);Q.w.hang=p.hang;Q.w.dB=p.dB;Q.w.dT=p.dT;const mx={hang:p.secs,dB:p.capB,dT:p.capT};
+  $('#wIn').innerHTML=WIN.map(([k,l,h])=>`<div class="r"><span>${l}<small>${h}</small></span><button type="button" data-k="${k}" data-d="-1" aria-label="أنقص ${l}" ${p[k]<=0?'disabled':''}>−</button><b>${p[k]}</b><button type="button" data-k="${k}" data-d="1" aria-label="زِد ${l}" ${p[k]>=mx[k]?'disabled':''}>+</button></div>`).join('');
+  $('#wInN').textContent=`${p.secs} أقسام · أقصى تعليقات ${p.secs} · أقصى دروج سفلية ${p.capB} · أقصى علوية ${p.capT}`+(p.capT===0?' (كل الأقسام فيها تعليقة)':'')+` · أول تعليقة ودرجين داخل سعر المتر`}
+$('#wIn').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;Q.w[k]=(+Q.w[k]||0)+(+b.dataset.d);refresh()});
 /* ---------- data ---------- */
 let QS=[],names={};
 $('#save').disabled=true;msg('جاري الاتصال…');
@@ -648,7 +682,7 @@ $('#qList').addEventListener('click',e=>{if(e.target.closest('select'))return;co
   const b0=blank(),sp=structuredClone(q.spec);Q={...b0,...sp,cust:{...b0.cust,...(sp.cust||{})},pay:{...b0.pay,...(sp.pay||{})}};qId=q.id;qMeta={no:q.no,status:q.status,job:q.job||''};fill();tab('design');refresh();msg('فتحت العرض '+(q.no||''))});
 
 /* prices (owner) */
-const PF=[['wM2.mel','دولاب ملبّس (للمتر²)'],['wM2.paint','دولاب مدهون (للمتر²)'],['wM2.egger','دولاب إيقر (للمتر²)'],['glass','إضافة أبواب زجاج (للمتر²)'],['led','إضافة ليد (للمتر²)'],...SIZES.map(s=>['bed.'+s,'سرير '+s+' منجّد']),['headWood','فرق رأس الخشب'],...DWS.map(s=>['dresser.'+s,'تسريحة '+s+' سم']),['ns','كومودينو (للحبة)'],['chair','كرسي تسريحة']];
+const PF=[['wM2.mel','دولاب ملبّس (للمتر²)'],['wM2.paint','دولاب مدهون (للمتر²)'],['wM2.egger','دولاب إيقر (للمتر²)'],['glass','إضافة أبواب زجاج (للمتر²)'],['led','إضافة ليد (للمتر²)'],...SIZES.map(s=>['bed.'+s,'سرير '+s+' منجّد']),['headWood','فرق رأس الخشب'],...DWS.map(s=>['dresser.'+s,'تسريحة '+s+' سم']),['ns','كومودينو (للحبة)'],['chair','كرسي تسريحة'],['drawer','درج داخلي إضافي (للدرج)'],['rail','تعليقة ملابس إضافية']];
 const gv=(o,p)=>p.split('.').reduce((x,k)=>x?.[k],o);
 function ptable(id,obj,extra){$(id).innerHTML='<tbody>'+[...PF,...(extra||[])].map(([p,t])=>`<tr><td>${t}</td><td class="n"><input type="number" step="any" data-p="${p}" value="${gv(obj,p)??''}" aria-label="${t}"></td></tr>`).join('')+'</tbody>'}
 const SETF=[['sMax','maxDisc',1],['sValid','valid',1],['sDays','days'],['sCoName','co.name'],['sCoCr','co.cr'],['sCoVat','co.vat'],['sCoPh','co.phone'],['sCoAd','co.addr']];
