@@ -51,6 +51,7 @@ const $=s=>document.querySelector(s);
 const h=new URLSearchParams(location.hash.slice(1));
 const sid=(h.get('s')||'').replace(/[^A-Za-z0-9_-]/g,''),tok=(h.get('t')||'').replace(/[^a-z0-9]/g,'');
 function fail(t){$('#box').innerHTML='';const d=document.createElement('div');d.className='msg mut';d.textContent=t;$('#box').append(d)}
+function pd(v){v=String(v||'');if(/^\d+(\.\d+)?$/.test(v))return +v;const m=v.match(/^Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?/);if(m)return new Date(+m[1],+m[2],+m[3],+(m[4]||0),+(m[5]||0),+(m[6]||0)).getTime();return Date.parse(v)}
 function fd(ms){try{return new Date(ms).toLocaleDateString('ar-SA-u-ca-gregory',{day:'numeric',month:'long'})}catch(e){return''}}
 function show(r){const [ ,no,title,stage,histS,upd]=r;let hist={};try{hist=JSON.parse(histS||'{}')}catch(e){}
   const ci=Math.max(0,ST.findIndex(x=>x[0]===stage));const box=$('#box');box.innerHTML='';
@@ -61,7 +62,7 @@ function show(r){const [ ,no,title,stage,histS,upd]=r;let hist={};try{hist=JSON.
   ST.forEach((x,i)=>{const li=document.createElement('li');li.className=i<ci||(i===ci&&x[0]==='done')?'done':i===ci?'cur':'todo';const dot=document.createElement('span');dot.className='dot';const st=document.createElement('div');st.className='st';st.textContent=x[1];li.append(dot,st);
     if(hist[x[0]]&&i<=ci){const d=document.createElement('div');d.className='d';d.textContent=fd(hist[x[0]]);li.append(d)}ol.append(li)});
   c2.append(ol);box.after(c2);
-  if(upd){const u=document.createElement('div');u.className='mut';u.style.marginTop='10px';u.style.fontSize='13px';u.textContent='آخر تحديث: '+fd(Date.parse(upd));box.append(u)}}
+  if(upd){const u=document.createElement('div');u.className='mut';u.style.marginTop='10px';u.style.fontSize='13px';u.textContent='آخر تحديث: '+fd(pd(upd));box.append(u)}}
 if(!sid||!tok)fail('الرابط ناقص. تأكد إنك فتحت الرابط كامل مثل ما وصلك.');
 else{let done=false;const to=setTimeout(()=>{if(!done)fail('ما قدرنا نجيب حالة الطلب الحين. جرّب بعد شوي.')},12000);
   window.__trk=res=>{done=true;clearTimeout(to);try{if(!res||res.status!=='ok')return fail('ما قدرنا نجيب حالة الطلب الحين. جرّب بعد شوي.');const rows=(res.table&&res.table.rows)||[];if(!rows.length)return fail('ما لقينا الطلب. يمكن الرابط قديم، تواصل معنا.');show(rows[0].c.map(c=>c&&c.v!=null?String(c.v):''))}catch(e){fail('صار خطأ في عرض الطلب.')}};
