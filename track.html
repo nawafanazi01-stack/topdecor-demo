@@ -48,6 +48,10 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
 .send:disabled{opacity:.5}
 .ok{color:var(--ok);font-weight:700;text-align:center;padding:10px 0}
 .err{color:#a5402d;font-size:14px;margin-top:8px}
+.hi{font-size:15px;color:var(--mut);margin-bottom:2px}
+.info{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:12px 0 4px;padding:12px 14px;border-radius:12px;background:#faf7f2;border:1px solid var(--line);font-size:15px}
+.info dt{color:var(--mut)}
+.info dd{margin:0;font-weight:500}
 </style>
 </head>
 <body>
@@ -76,15 +80,21 @@ function rateCard(after){const c=document.createElement('div');c.className='card
     catch(e){btn.disabled=false;btn.textContent='أرسل التقييم';er.textContent='ما انرسل التقييم، تأكد من الإنترنت وجرّب مرة ثانية.'}}}
 const $=s=>document.querySelector(s);
 const h=new URLSearchParams(location.hash.slice(1));
-const sid=(h.get('s')||'').replace(/[^A-Za-z0-9_-]/g,''),tok=(h.get('t')||'').replace(/[^a-z0-9]/g,'');
+const sid=(h.get('s')||'').replace(/[^A-Za-z0-9_-]/g,''),tok=(h.get('t')||'').replace(/[^a-z0-9]/g,''),kk=(h.get('k')||'').replace(/[^A-Za-z0-9_-]/g,'');
+const ub64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
+async function dec(e){if(!kk||!e)return null;try{const b=ub64(e),key=await crypto.subtle.importKey('raw',ub64(kk),'AES-GCM',false,['decrypt']);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12));return JSON.parse(new TextDecoder().decode(pt))}catch(x){return null}}
 function fail(t){$('#box').innerHTML='';const d=document.createElement('div');d.className='msg mut';d.textContent=t;$('#box').append(d)}
 function pd(v){v=String(v||'');if(/^\d+(\.\d+)?$/.test(v))return +v;const m=v.match(/^Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?/);if(m)return new Date(+m[1],+m[2],+m[3],+(m[4]||0),+(m[5]||0),+(m[6]||0)).getTime();return Date.parse(v)}
 function fd(ms){try{return new Date(ms).toLocaleDateString('ar-SA-u-ca-gregory',{day:'numeric',month:'long'})}catch(e){return''}}
-function show(r){const [ ,no,title,stage,histS,upd]=r;let hist={};try{hist=JSON.parse(histS||'{}')}catch(e){}
+async function show(r){const [ ,no,title,stage,histS,upd,encS]=r;const who=await dec(encS);let hist={};try{hist=JSON.parse(histS||'{}')}catch(e){}
   const ci=Math.max(0,ST.findIndex(x=>x[0]===stage));const box=$('#box');box.innerHTML='';
-  const h1=document.createElement('h1');h1.textContent='طلب رقم '+(no||'');const sub=document.createElement('div');sub.className='mut';sub.textContent=title||'';
+  const h1=document.createElement('h1');const sub=document.createElement('div');sub.className='mut';sub.textContent=title||'';
+  const nm=who&&who.n?((who.t==='m'?'الأستاذ ':who.t==='f'?'الأستاذة ':'')+who.n):'';
+  if(nm){const hi=document.createElement('div');hi.className='hi';hi.textContent='أهلًا وسهلًا';box.append(hi);h1.textContent=nm}else h1.textContent='طلب رقم '+(no||'');
+  const dl=document.createElement('dl');dl.className='info';const add=(k,v,ltr)=>{if(!v)return;const a=document.createElement('dt');a.textContent=k;const b=document.createElement('dd');b.textContent=v;if(ltr){b.dir='ltr';b.style.textAlign='right'}dl.append(a,b)};
+  add('رقم أمر التشغيل',no);if(who){add('العميل',nm);add('الجوال',who.p,1);add('الحي',who.a)}
   const now=document.createElement('div');now.className='now';const b=document.createElement('b');b.textContent=ST[ci][1];const p=document.createElement('div');p.textContent=ST[ci][2];now.append(b,p);
-  box.append(h1,sub,now);
+  box.append(h1,dl,sub,now);
   const c2=document.createElement('div');c2.className='card';const ol=document.createElement('ol');
   ST.forEach((x,i)=>{const li=document.createElement('li');li.className=i<ci||(i===ci&&x[0]==='done')?'done':i===ci?'cur':'todo';const dot=document.createElement('span');dot.className='dot';const st=document.createElement('div');st.className='st';st.textContent=x[1];li.append(dot,st);
     if(hist[x[0]]&&i<=ci){const d=document.createElement('div');d.className='d';d.textContent=fd(hist[x[0]]);li.append(d)}ol.append(li)});
@@ -93,8 +103,8 @@ function show(r){const [ ,no,title,stage,histS,upd]=r;let hist={};try{hist=JSON.
   if(upd){const u=document.createElement('div');u.className='mut';u.style.marginTop='10px';u.style.fontSize='13px';u.textContent='آخر تحديث: '+fd(pd(upd));box.append(u)}}
 if(!sid||!tok)fail('الرابط ناقص. تأكد إنك فتحت الرابط كامل مثل ما وصلك.');
 else{let done=false;const to=setTimeout(()=>{if(!done)fail('ما قدرنا نجيب حالة الطلب الحين. جرّب بعد شوي.')},12000);
-  window.__trk=res=>{done=true;clearTimeout(to);try{if(!res||res.status!=='ok')return fail('ما قدرنا نجيب حالة الطلب الحين. جرّب بعد شوي.');const rows=(res.table&&res.table.rows)||[];if(!rows.length)return fail('ما لقينا الطلب. يمكن الرابط قديم، تواصل معنا.');show(rows[0].c.map(c=>c&&c.v!=null?String(c.v):''))}catch(e){fail('صار خطأ في عرض الطلب.')}};
-  const q="select A,B,C,D,E,F where A='"+tok+"'";
+  window.__trk=res=>{done=true;clearTimeout(to);try{if(!res||res.status!=='ok')return fail('ما قدرنا نجيب حالة الطلب الحين. جرّب بعد شوي.');const rows=(res.table&&res.table.rows)||[];if(!rows.length)return fail('ما لقينا الطلب. يمكن الرابط قديم، تواصل معنا.');show(rows[0].c.map(c=>c&&c.v!=null?String(c.v):'')).catch(()=>fail('صار خطأ في عرض الطلب.'))}catch(e){fail('صار خطأ في عرض الطلب.')}};
+  const q="select A,B,C,D,E,F,G where A='"+tok+"'";
   const sc=document.createElement('script');sc.src='https://docs.google.com/spreadsheets/d/'+sid+'/gviz/tq?tqx=responseHandler:__trk;out:json&headers=1&sheet=track&tq='+encodeURIComponent(q);
   sc.onerror=()=>{done=true;clearTimeout(to);fail('ما قدرنا نجيب حالة الطلب الحين. جرّب بعد شوي.')};document.head.append(sc)}
 </script>
