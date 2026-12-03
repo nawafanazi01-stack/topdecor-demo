@@ -37,6 +37,17 @@ li.todo .st{color:var(--mut);font-weight:500}
 .msg{text-align:center;padding:30px 10px}
 footer{text-align:center;color:var(--mut);font-size:13px}
 footer a{color:var(--acc)}
+.rv h2{font-size:18px;margin:0 0 4px}
+.rq{margin-top:16px}
+.rq .l{font-weight:700;margin-bottom:6px}
+.stars{display:flex;gap:6px;justify-content:flex-start}
+.stars button{width:44px;height:44px;border:0;background:none;padding:0;cursor:pointer;font-size:34px;line-height:44px;color:#ddd2c4}
+.stars button.on{color:#e0a43a}
+textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:16px;resize:vertical;background:#fcfaf7}
+.send{margin-top:16px;width:100%;min-height:48px;border:0;border-radius:12px;background:var(--acc);color:#fff;font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+.send:disabled{opacity:.5}
+.ok{color:var(--ok);font-weight:700;text-align:center;padding:10px 0}
+.err{color:#a5402d;font-size:14px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -47,6 +58,22 @@ footer a{color:var(--acc)}
 </main>
 <script>
 const ST=[['cut','تأكيد الطلب','استلمنا طلبك وتم تأكيده، وبيدخل التصنيع قريب.'],['band','تصنيع القطع','نقص الألواح ونركّب الشريط على الحواف.'],['asm','التجميع','نجمّع القطع ونجهّزها.'],['uph','التنجيد والتشطيب','التنجيد واللمسات الأخيرة.'],['ready','جاهز للتركيب','طلبك جاهز، وبنتواصل معك لتحديد موعد التركيب.'],['done','تم التركيب','تم التركيب، نتمنى يعجبك. شكرًا لثقتك.']];
+const FORM='1FAIpQLSdzXIRauoWgMSD1787pxzJQLqvvOQGUNlmTzhcUupoOKHMdwg',FE={tok:'entry.1278619226',rep:'entry.1533847668',mfg:'entry.1524232774',inst:'entry.1193049761',speed:'entry.1932627709',notes:'entry.2006250984'};
+const RQ=[['rep','تقييم المندوب'],['mfg','تقييم التصنيع'],['inst','تقييم التركيب'],['speed','السرعة في التنفيذ']];
+function rated(){try{return localStorage.getItem('td_rated_'+tok)==='1'}catch(e){return false}}
+function rateCard(after){const c=document.createElement('div');c.className='card rv';after.after(c);
+  if(rated()){c.innerHTML='<div class="ok">شكرًا لك، وصلنا تقييمك 🌟</div>';return}
+  const h=document.createElement('h2');h.textContent='يسعدنا تقييم خدمتنا';const sub=document.createElement('div');sub.className='mut';sub.textContent='رأيك يهمنا ويساعدنا نصير أحسن.';c.append(h,sub);
+  const val={};
+  RQ.forEach(([k,lb])=>{const w=document.createElement('div');w.className='rq';const l=document.createElement('div');l.className='l';l.textContent=lb;const st=document.createElement('div');st.className='stars';st.setAttribute('role','radiogroup');st.setAttribute('aria-label',lb);
+    for(let i=1;i<=5;i++){const b=document.createElement('button');b.type='button';b.textContent='★';b.setAttribute('aria-label',i+' من 5');b.onclick=()=>{val[k]=i;[...st.children].forEach((x,j)=>x.classList.toggle('on',j<i));chk()};st.append(b)}
+    w.append(l,st);c.append(w)});
+  const nw=document.createElement('div');nw.className='rq';const nl=document.createElement('label');nl.className='l';nl.textContent='ملاحظات';nl.htmlFor='rvN';nl.style.display='block';const ta=document.createElement('textarea');ta.id='rvN';ta.maxLength=1000;ta.placeholder='اكتب أي ملاحظة أو اقتراح (اختياري)';nw.append(nl,ta);c.append(nw);
+  const btn=document.createElement('button');btn.className='send';btn.type='button';btn.textContent='أرسل التقييم';btn.disabled=true;const er=document.createElement('div');er.className='err';er.setAttribute('aria-live','polite');c.append(btn,er);
+  function chk(){btn.disabled=!RQ.every(([k])=>val[k])}
+  btn.onclick=async()=>{btn.disabled=true;btn.textContent='جاري الإرسال…';er.textContent='';const f=new URLSearchParams();f.append(FE.tok,tok);RQ.forEach(([k])=>f.append(FE[k],String(val[k])));f.append(FE.notes,ta.value.trim());
+    try{await fetch('https://docs.google.com/forms/d/e/'+FORM+'/formResponse',{method:'POST',mode:'no-cors',body:f});try{localStorage.setItem('td_rated_'+tok,'1')}catch(e){}c.innerHTML='<div class="ok">شكرًا لك، وصلنا تقييمك 🌟</div>'}
+    catch(e){btn.disabled=false;btn.textContent='أرسل التقييم';er.textContent='ما انرسل التقييم، تأكد من الإنترنت وجرّب مرة ثانية.'}}}
 const $=s=>document.querySelector(s);
 const h=new URLSearchParams(location.hash.slice(1));
 const sid=(h.get('s')||'').replace(/[^A-Za-z0-9_-]/g,''),tok=(h.get('t')||'').replace(/[^a-z0-9]/g,'');
@@ -62,6 +89,7 @@ function show(r){const [ ,no,title,stage,histS,upd]=r;let hist={};try{hist=JSON.
   ST.forEach((x,i)=>{const li=document.createElement('li');li.className=i<ci||(i===ci&&x[0]==='done')?'done':i===ci?'cur':'todo';const dot=document.createElement('span');dot.className='dot';const st=document.createElement('div');st.className='st';st.textContent=x[1];li.append(dot,st);
     if(hist[x[0]]&&i<=ci){const d=document.createElement('div');d.className='d';d.textContent=fd(hist[x[0]]);li.append(d)}ol.append(li)});
   c2.append(ol);box.after(c2);
+  if(stage==='done')rateCard(c2);
   if(upd){const u=document.createElement('div');u.className='mut';u.style.marginTop='10px';u.style.fontSize='13px';u.textContent='آخر تحديث: '+fd(pd(upd));box.append(u)}}
 if(!sid||!tok)fail('الرابط ناقص. تأكد إنك فتحت الرابط كامل مثل ما وصلك.');
 else{let done=false;const to=setTimeout(()=>{if(!done)fail('ما قدرنا نجيب حالة الطلب الحين. جرّب بعد شوي.')},12000);
