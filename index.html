@@ -89,7 +89,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
   <div class="stick">
    <div class="fig" id="fig"><canvas id="c" aria-label="مجسم ثلاثي الأبعاد لغرفة العميل"></canvas>
      <div class="warn" id="warn" hidden></div>
-     <div class="views"><button id="vOpen">افتح الدولاب</button><button data-cam="A">زاوية العميل</button><button data-cam="W">الدولاب</button><button data-cam="T">من فوق</button></div>
+     <div class="views"><button id="vOpen">افتح الدولاب</button><button data-cam="A">زاوية العميل</button><button data-cam="W" id="vW">الدولاب</button><button data-cam="T">من فوق</button></div>
    </div>
    <div class="sum">
      <div class="row" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="note" id="qNo">عرض جديد</span><select id="qSt" aria-label="حالة العرض" hidden style="min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:2px 8px"></select></div>
@@ -103,6 +103,8 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
        <button class="btn" id="new">عرض جديد</button>
      </div>
      <div class="acts" style="margin-top:8px"><button class="btn" id="toProd" disabled>ارسل للتشغيل</button><span class="note" id="prodN" style="align-self:center"></span></div>
+     <div id="mediaBox" hidden style="margin-top:10px;border-top:1px dashed var(--line);padding-top:10px"><b>صور وفيديو التصميم للعميل</b><p class="note" style="margin:4px 0 8px">4 صور واضحة وفيديو 30 ثانية يلف على الغرفة ويفتح الدولاب، عليها شعارك واسم العميل.</p>
+       <div class="acts"><button class="btn p" type="button" id="mkMedia">جهّز الصور والفيديو</button><button class="btn" type="button" id="mkShots">الصور بس</button></div><p class="note" id="mediaN" aria-live="polite"></p><div id="mediaOut" hidden></div></div>
      <div class="acts" style="margin-top:8px"><button class="btn" id="cancelQ" hidden>إلغاء العرض</button></div>
      <div class="note" id="msg" aria-live="polite"></div>
    </div>
@@ -130,12 +132,18 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
        <p class="note" id="cSpecN"></p>
      </div>
    </div>
+   <div class="sec" id="sRooms"><h2>غرف العرض</h2><p class="note" id="rmN">عرض لغرفة وحدة. للباكج أضف غرفة ثانية، وكل غرفة لها تصميمها وتنحسب كلها في فاتورة وحدة.</p><div class="rtabs" id="rTabs"></div>
+     <div class="acts" id="rAdd"><button class="btn" type="button" data-add="m">+ غرفة نوم ماستر</button><button class="btn" type="button" data-add="kg">+ أطفال بنات</button><button class="btn" type="button" data-add="kb">+ أطفال أولاد</button><button class="btn" type="button" data-add="l">+ صالة</button><button class="btn" type="button" data-add="dn">+ طاولة طعام</button></div></div>
+   <div class="sec"><h2>نوع الغرفة</h2><div class="seg" id="rKind"></div>
+     <div class="f" id="kgBox" style="margin-top:8px"><label>الغرفة لـ</label><div class="seg" id="rKg"></div><p class="note" id="kgN"></p></div>
+   </div>
    <div class="sec"><h2>مقاس الغرفة</h2>
      <div class="g2">
        <div class="f"><label for="rL">طول جدار السرير (م)</label><input id="rL" type="number" step="0.05" min="2.5" max="8" value="4.5" inputmode="decimal"></div>
        <div class="f"><label for="rW">طول جدار الدولاب (م)</label><input id="rW" type="number" step="0.05" min="2.5" max="8" value="4" inputmode="decimal"></div>
      </div>
    </div>
+   <div class="sec" id="sLay"><h2>ترتيب الغرفة</h2><p class="note">اختر لكل قطعة الجدار اللي عليه، وحرّك المؤشر عشان تقرّبها أو تبعّدها عن الزاوية. التصميم يتحدث على طول.</p><div id="lay"></div><div class="acts"><button class="btn" type="button" id="layReset">رجّع الترتيب الافتراضي</button></div></div>
    <div class="sec" id="sW"><h2>الدولاب <label><input type="checkbox" id="wOn" checked> ضمن العرض</label></h2>
      <div class="g2">
        <div class="f"><label for="wW">العرض (م) · يتحسب من الأبواب</label><input id="wW" type="number" value="2.4" readonly tabindex="-1" style="background:transparent;font-weight:700"></div>
@@ -150,14 +158,33 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
    </div>
    <div class="sec" id="sB"><h2>السرير <label><input type="checkbox" id="bOn" checked> ضمن العرض</label></h2>
      <div class="f"><label>المقاس</label><div class="seg" id="bSize"></div></div>
+     <div class="chk" id="bunkBox"><label><input type="checkbox" id="bBunk"> سرير دورين (فوق بعض) مع سلّم وسياج حماية</label></div>
      <div class="f" style="margin-top:8px"><label>رأس السرير</label><div class="seg" id="bHead"></div></div>
      <div class="f" style="margin-top:8px"><label>القماش · <span id="fN"></span></label><div class="sw" id="swF"></div></div>
    </div>
-   <div class="sec" id="sD"><h2>التسريحة <label><input type="checkbox" id="dOn" checked> ضمن العرض</label></h2>
+   <div class="sec" id="sD"><h2><span id="dTitle">التسريحة</span> <label><input type="checkbox" id="dOn" checked> ضمن العرض</label></h2>
      <div class="f"><label>العرض</label><div class="seg" id="dW"></div></div>
-     <div class="chk"><label><input type="checkbox" id="chair" checked> كرسي تسريحة</label></div>
+     <div class="chk"><label><input type="checkbox" id="chair" checked> <span id="chairL">كرسي تسريحة</span></label></div>
    </div>
-   <div class="sec"><h2>الكومودينو</h2><div class="seg" id="ns"></div></div>
+   <div class="sec" id="sNS"><h2>الكومودينو</h2><div class="seg" id="ns"></div></div>
+   <div class="sec" id="sTV" hidden><h2>ديكور التلفزيون <label><input type="checkbox" id="tvOn" checked> ضمن العرض</label></h2>
+     <div class="g2"><div class="f"><label for="tvW">العرض (م)</label><input id="tvW" type="number" step="0.05" min="1.5" max="8" inputmode="decimal"></div><div class="f"><label for="tvH">الارتفاع (م)</label><input id="tvH" type="number" step="0.05" min="1.8" max="4" inputmode="decimal"></div></div>
+     <div class="f" style="margin-top:8px"><label>مقاس الشاشة</label><div class="seg" id="tvSz"></div></div>
+     <div class="f" style="margin-top:8px"><label>التشطيب</label><div class="seg" id="tvFin"></div></div>
+     <div class="chk"><label><input type="checkbox" id="tvLed"> إضاءة ليد خلف الشاشة</label><label><input type="checkbox" id="tvSide"> رفوف جانبية</label></div>
+     <div class="f" style="margin-top:6px"><label>اللون الأساسي · <span id="laN"></span></label><div class="sw" id="swLA"></div></div>
+     <div class="f" style="margin-top:8px"><label>لون الوحدة والرفوف · <span id="lbN"></span></label><div class="sw" id="swLB"></div></div>
+   </div>
+   <div class="sec" id="sBK" hidden><h2>مكتبة كتب كبيرة <label><input type="checkbox" id="bkOn" checked> ضمن العرض</label></h2>
+     <div class="g2"><div class="f"><label for="bkW">العرض (م)</label><input id="bkW" type="number" step="0.05" min="0.6" max="8" inputmode="decimal"></div><div class="f"><label for="bkH">الارتفاع (م)</label><input id="bkH" type="number" step="0.05" min="0.8" max="4" inputmode="decimal"></div></div>
+     <p class="note">عمق 35 سم · رفوف كل 35 سم تقريباً · فواصل كل 80 سم · بلون الوحدة والرفوف</p>
+   </div>
+   <div class="sec" id="sDN" hidden><h2>طاولة طعام <label><input type="checkbox" id="dnOn" checked> ضمن العرض</label></h2>
+     <div class="f"><label>عدد الكراسي</label><div class="seg" id="dnSeats"></div></div>
+     <div class="f" style="margin-top:8px"><label>قماش الكراسي والكنب · <span id="lfN"></span></label><div class="sw" id="swLF"></div></div>
+     <div class="chk"><label><input type="checkbox" id="sofaOn"> كنب للتوضيح في التصميم (ما يدخل في السعر)</label></div>
+   </div>
+   <div class="sec" id="sK" hidden><h2>رف كتب وألعاب <label><input type="checkbox" id="kShelf"> ضمن العرض</label></h2><p class="note">80 × 180 × 35 سم · 5 رفوف مفتوحة · بلون الهيكل</p></div>
    <div class="sec"><h2>الخصم والتوصيل</h2>
      <div class="g2">
        <div class="f"><label for="xDis">خصم (ريال)</label><input id="xDis" type="number" min="0" step="50" value="0" inputmode="numeric"></div>
@@ -172,6 +199,15 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
      <div class="f" id="pCustomBox" style="margin-top:8px"><label for="pCustom">اكتب الشروط</label><input id="pCustom" autocomplete="off"></div>
      <div class="due" id="payDue" role="status"></div>
      <div class="chk" id="bnplBox" hidden><label><input type="checkbox" id="bnplOk"> <span id="bnplL">انقبلت عملية العميل في التطبيق</span></label></div>
+     <div id="pmBox" style="margin-top:8px">
+       <div class="f"><label>طريقة الدفع</label><div class="seg" id="pMeth"></div></div>
+       <p class="note" id="pmN"></p>
+       <div id="plBox" hidden style="margin-top:8px">
+         <div class="f"><label for="pLink">رابط الدفع (من لوحة بوابة الدفع)</label><input id="pLink" type="url" dir="ltr" autocomplete="off" placeholder="https://..."></div>
+         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn" type="button" id="plWa">أرسل للعميل واتساب</button><button class="btn" type="button" id="plCopy">انسخ رسالة الدفع</button></div>
+         <p class="note" id="plN">الرابط من GetPaid في قيود أو أي بوابة دفع. العميل يفتحه من جواله ويختار بنفسه: Apple Pay أو مدى أو فيزا/ماستركارد. بعد ما يوصلك إشعار السداد اضغط "العميل دفع".</p>
+       </div>
+     </div>
      <div class="g2" style="margin-top:8px">
        <div class="f"><label for="pPaid">المبلغ المدفوع (ريال)</label><input id="pPaid" type="number" min="0" step="100" value="0" inputmode="numeric"></div>
        <div class="f"><label for="days">مدة التنفيذ والتركيب</label><input id="days" autocomplete="off" placeholder="14–21 يوم"></div>
@@ -185,7 +221,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
          <div class="f"><label for="invAmt">المبلغ شامل الضريبة</label><input id="invAmt" type="number" min="0" step="1" inputmode="numeric"></div>
          <div class="f"><label for="invNo">رقم الفاتورة في قيود</label><input id="invNo" autocomplete="off" dir="ltr" placeholder="INV-0001"></div>
          <div class="f"><label for="invDate">تاريخ الفاتورة</label><input id="invDate" type="date"></div></div>
-       <div class="acts"><button class="btn p" type="button" id="invQoy" hidden>أصدر الفاتورة في قيود</button><button class="btn" type="button" id="invCopy">انسخ بيانات الفاتورة لقيود</button><button class="btn" type="button" id="invAdd">سجّل رقم فاتورة يدوي</button></div>
+       <div class="acts"><button class="btn p" type="button" id="invQoy" hidden>أصدر الفاتورة في قيود</button><button class="btn" type="button" id="invQoyL" hidden>فاتورة برابط دفع GetPaid</button><button class="btn" type="button" id="invCopy">انسخ بيانات الفاتورة لقيود</button><button class="btn" type="button" id="invAdd">سجّل رقم فاتورة يدوي</button></div>
        <p class="note" id="invQN" aria-live="polite"></p>
      </div>
    </div>
@@ -278,6 +314,9 @@ td select{min-height:40px;border:1px solid var(--line);border-radius:8px;backgro
 [hidden]{display:none!important}
 .lockb{border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:600;line-height:1.6}.lockb small{display:block;font-weight:400;color:var(--mute)}.lockb .btn{margin-top:8px}
 #form .sec[inert]{opacity:.55}
+.lyr{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px}.lyr .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.lyr .hd b{min-width:70px}.lyr .seg button{min-height:38px;padding:2px 10px}.lyr input[type=range]{width:100%;accent-color:var(--acc)}.lyr .rv{font-size:13px;color:var(--mut,#7a6e64)}.lyr.off{opacity:.55}
+#mediaOut{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px}#mediaOut img,#mediaOut video{width:100%;border-radius:8px;border:1px solid var(--line);display:block}#mediaOut video{grid-column:1/-1}#mediaOut .acts{grid-column:1/-1}.capov{position:absolute;inset:0;background:rgba(245,240,232,.92);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;z-index:5;text-align:center;padding:20px}
+.rtabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.rtab{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden}.rtab button{border:0;background:transparent;min-height:44px;padding:4px 12px;cursor:pointer;font:inherit;color:inherit}.rtab.on{border-color:var(--acc);background:var(--soft);font-weight:700}.rtab .x{padding:4px 10px;color:#a5402d;border-inline-start:1px solid var(--line)}.rtab small{display:block;font-weight:400;font-size:12px;color:var(--mut,#7a6e64)}
 .inv{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}.inv h3{margin:0 0 8px;font-size:16px}.inv select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;font:inherit}.invr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:14px}.invr b{font-variant-numeric:tabular-nums}.invr button{margin-inline-start:auto;min-height:36px;border:1px solid var(--line);border-radius:8px;background:transparent;padding:0 10px;cursor:pointer;color:inherit}
 .seller{font-size:14px;line-height:1.7}.seller b{font-size:17px}
 .stp{display:grid;gap:8px}.stp .r{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--bg)}.stp .r span{flex:1;font-weight:500}.stp .r b{min-width:28px;text-align:center;font-size:20px;font-variant-numeric:tabular-nums}.stp button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card,#fff);font-size:22px;line-height:1;color:var(--ink,inherit);cursor:pointer}.stp button:disabled{opacity:.35}.stp small{display:block;color:var(--mute);font-size:12px;font-weight:400}
@@ -296,7 +335,7 @@ td select{min-height:40px;border:1px solid var(--line);border-radius:8px;backgro
   <div class="paper">
     <div id="pcLogo" style="margin-bottom:6px"></div>
     <div class="meta" id="pcSeller" style="margin:0 0 8px"></div>
-    <h2>عرض سعر · غرفة نوم</h2>
+    <h2 id="pcTitle">عرض سعر · غرفة نوم</h2>
     <div class="meta"><span id="pcName"></span><span id="pcNo"></span><span id="pcDate"></span></div>
     <div class="meta" id="pcCo" style="margin-top:-8px"></div>
     <table><thead><tr><th>القطعة</th><th>المواصفات</th><th class="n">السعر</th></tr></thead><tbody id="pcRows"></tbody><tfoot id="pcFoot"></tfoot></table>
@@ -316,20 +355,25 @@ const f0=n=>Math.round(+n||0).toLocaleString('en-US');
 const f2=n=>(+n).toFixed(2);
 
 /* ---------- catalogues & defaults ---------- */
-const CAT0=[['أبيض ثلجي',0xf4f2ee,0,'','',0,'Snow White'],['بيج كشمير',0xd9cbb6,0,'','',0,'Cashmere Beige'],['سنديان فاتح',0xc49a6c,1,'','',0,'Light Oak'],['جوز داكن',0x6b4a33,1,'','',0,'Dark Walnut'],['رمادي طوبي',0x8e9093,0,'','',0,'Taupe Grey'],['أخضر زيتوني',0x6f7a5a,0,'','',0,'Olive Green'],['أسود مطفي',0x2c2d2f,0,'','',0,'Matte Black']];
+const CAT0=[['أبيض ثلجي',0xf4f2ee,0,'','',0,'Snow White'],['بيج كشمير',0xd9cbb6,0,'','',0,'Cashmere Beige'],['سنديان فاتح',0xc49a6c,1,'','',0,'Light Oak'],['جوز داكن',0x6b4a33,1,'','',0,'Dark Walnut'],['رمادي طوبي',0x8e9093,0,'','',0,'Taupe Grey'],['أخضر زيتوني',0x6f7a5a,0,'','',0,'Olive Green'],['أسود مطفي',0x2c2d2f,0,'','',0,'Matte Black'],['وردي فاتح',0xe9c9c4,0,'','',0,'Blush Pink'],['أزرق سماوي',0xa8c0d4,0,'','',0,'Sky Blue']];
 const CAT=CAT0.map(c=>[...c]);
 const cN=i=>{const c=CAT[i]||CAT[0];return c[0]+(c[3]?' ('+c[3]+')':'')};
 const FAB=[['بيج',0xcbb8a0],['رمادي',0x8f8d8a],['أزرق ملكي',0x3f5277],['زيتي',0x6f7a5a],['وردي ترابي',0xb98a84]];
 const FIN={mel:'ملبّس (كتالوج)',paint:'مدهون',egger:'إيقر'};
-const SIZES=['120','140','160','180','200'],DWS=['100','120','150'];
+const SIZES=['120','140','160','180','200'],DWS=['100','120','150'],KSIZES=['90','100','120'],KDWS=['100','120'];
+const isL=q=>q.kind==='l',DNS={4:[1.2,0.8],6:[1.6,0.9],8:[2.0,1.0]},TVS={55:[1.22,0.69],65:[1.44,0.81],75:[1.66,0.94]};
+const isK=q=>q.kind==='k',bLen=q=>isK(q)&&q.b.size==='90'?190:200,canBunk=q=>isK(q)&&(q.b.size==='90'||q.b.size==='100');
+const roomName=q=>isL(q)?'صالة':isK(q)?'غرفة نوم أطفال'+(q.kg==='g'?' (بنات)':q.kg==='b'?' (أولاد)':''):'غرفة نوم';
+const KG={g:{n:'بنات',door:'وردي فاتح',body:'أبيض ثلجي',fab:4,tip:'ألوان مقترحة: أبواب وردي فاتح، هيكل أبيض، قماش وردي ترابي. تقدر تغيّرها تحت.'},b:{n:'أولاد',door:'أزرق سماوي',body:'سنديان فاتح',fab:2,tip:'ألوان مقترحة: أبواب أزرق سماوي، هيكل سنديان فاتح، قماش أزرق. تقدر تغيّرها تحت.'}};
 const STAT={new:'جديد',sent:'مُرسل',won:'معمّد',lost:'ملغي / ما تم'};
-const DEF_SELL={wM2:{mel:450,paint:675,egger:950},glass:50,led:50,bed:{120:1300,140:1500,160:1650,180:1800,200:2000},headWood:-200,dresser:{100:1000,120:1200,150:1450},ns:400,chair:300,drawer:200,rail:75,qoy:{product:7,inv:1,acc:8},maxDisc:10,valid:7,days:'14–21 يوم',co:{name:'',cr:'',vat:'',phone:'',addr:''}};
+const DEF_SELL={wM2:{mel:450,paint:675,egger:950},glass:50,led:50,bed:{120:1300,140:1500,160:1650,180:1800,200:2000},headWood:-200,dresser:{100:1000,120:1200,150:1450},ns:400,chair:300,drawer:200,rail:75,kbed:{90:900,100:1000,120:1200},bunk:{90:1900,100:2100},kheadWood:-100,desk:{100:800,120:950},kchair:250,kshelf:600,tvM2:{mel:550,paint:800,egger:1100},tvLed:300,tvSide:600,bkM2:600,dtable:{4:1500,6:2000,8:2600},dchair:350,qoy:{product:8,inv:1,acc:8,cash:7},maxDisc:10,valid:7,days:'14–21 يوم',co:{name:'',cr:'',vat:'',phone:'',addr:''}};
 const TERMS={'50':'50% عند التعميد و50% قبل التركيب','100':'100% مقدم عند التعميد','30':'30% عند التعميد و70% قبل التركيب','tabby':'تقسيط تابي: 4 دفعات شهرية','tamara':'تقسيط تمارا: 4 دفعات شهرية','x':'شروط خاصة'};
+const PM={cash:'نقدًا',pos:'شبكة (جهاز الدفع)',link:'رابط دفع',bank:'تحويل بنكي'};const PMOLD={mada:'pos',visa:'pos',apple:'pos'};const pmOf=q=>(q.pay&&PM[PMOLD[q.pay.method]||q.pay.method])||'';
 const TL={'50':'50% / 50%','30':'30% / 70%','100':'100% مقدم','tabby':'تابي','tamara':'تمارا','x':'شروط خاصة'};const BN={tabby:'تابي',tamara:'تمارا'};const isBN=q=>!!(q.pay&&BN[q.pay.terms]);
 const PAYS={none:'ما دفع',dep:'دفع عربون',full:'مدفوع بالكامل'};
-const DEF_COST={wM2:{mel:260,paint:340,egger:365},glass:30,led:25,bed:{120:560,140:640,160:700,180:770,200:840},headWood:-150,dresser:{100:540,120:625,150:740},ns:240,chair:150,drawer:90,rail:25,comm:1,bnpl:6};
+const DEF_COST={wM2:{mel:260,paint:340,egger:365},glass:30,led:25,bed:{120:560,140:640,160:700,180:770,200:840},headWood:-150,dresser:{100:540,120:625,150:740},ns:240,chair:150,drawer:90,rail:25,kbed:{90:380,100:420,120:500},bunk:{90:820,100:900},kheadWood:-80,desk:{100:420,120:500},kchair:130,kshelf:300,tvM2:{mel:280,paint:380,egger:420},tvLed:120,tvSide:300,bkM2:300,dtable:{4:700,6:950,8:1250},dchair:180,comm:1,bnpl:6};
 let SELL=structuredClone(DEF_SELL),COST=null;
-const blank=()=>({cust:{type:'ind',name:'',phone:'',area:'',note:'',coName:'',cr:'',vat:'',addr:'',spec:'',specOk:false,specBy:'',specName:''},pay:{terms:'50',custom:'',paid:0},inv:[],days:'',room:{L:4.5,W:4},w:{on:true,nd:4,dw:60,W:2.4,H:2.6,fin:'mel',glass:false,led:false,door:2,body:0,hang:1,dB:2,dT:0},b:{on:true,size:'180',head:'up',fab:0},d:{on:true,w:'120',chair:true},ns:2,x:{del:0,dis:0}});
+const blank=()=>({cust:{type:'ind',name:'',phone:'',area:'',note:'',coName:'',cr:'',vat:'',addr:'',spec:'',specOk:false,specBy:'',specName:''},pay:{terms:'50',custom:'',paid:0,method:'',link:''},inv:[],days:'',room:{L:4.5,W:4},w:{on:true,nd:4,dw:60,W:2.4,H:2.6,fin:'mel',glass:false,led:false,door:2,body:0,hang:1,dB:2,dT:0},b:{on:true,size:'180',head:'up',fab:0,bunk:false},d:{on:true,w:'120',chair:true},ns:2,kind:'m',kg:'',rooms:[],ri:0,k:{shelf:false},lv:{tv:{on:true,W:3,H:2.6,size:'65',fin:'mel',led:true,side:true},bk:{on:true,W:2.4,H:2.6},dn:{on:true,seats:'6'},sofa:true},lay:{},x:{del:0,dis:0}});
 let Q=blank(),qId=null,qMeta=null;
 let unlocked=false,cancelArm=0,MCP=null,qArm=0,qBusy=false;
 const INVK={dep:'دفعة مقدمة',final:'نهائية',other:'دفعة أخرى'};
@@ -349,21 +393,37 @@ function wplan(w){const r0=Math.round,W=r0(w.W*1000),H=r0(w.H*1000),t=18,pl=80,n
     else{if(b.dt){const s0=Math.max(y,880);if(s0>y+300)fill(b,y,s0);if(s0>y||!b.db)b.shelves.push(s0);y=s0+t;for(let k=0;k<b.dt;k++){b.drT.push(y);y+=DH+G}b.shelves.push(y);y+=t}
       fill(b,y,top)}});
   return{W,H,t,pl,n,secs,sw,hang,dB,dT,capB,capT,bays,warn,shelves:bays.reduce((a,b)=>a+b.shelves.length,0)}}
-function lines(q,P){const L=[];
+function lvLines(q,P){const L=[],v=q.lv||{};const tv=v.tv||{},bk=v.bk||{},dn=v.dn||{};
+  if(tv.on){const a=(+tv.W||3)*(+tv.H||2.6);L.push(['ديكور تلفزيون '+f2(+tv.W||3)+' × '+f2(+tv.H||2.6)+' م',`${FIN[tv.fin||'mel']}، خلفية ${cN(q.w.door)}، وحدة معلّقة ${cN(q.w.body)} لشاشة ${tv.size||65} بوصة${tv.led?'، إضاءة ليد':''}${tv.side?'، رفوف جانبية':''}`,a*((P.tvM2||{})[tv.fin||'mel']||0)+(tv.led?+P.tvLed||0:0)+(tv.side?+P.tvSide||0:0)])}
+  if(bk.on){const a=(+bk.W||2.4)*(+bk.H||2.6);L.push(['مكتبة كتب '+f2(+bk.W||2.4)+' × '+f2(+bk.H||2.6)+' م','رفوف مفتوحة عمق 35 سم، لون '+cN(q.w.body),a*(+P.bkM2||0)])}
+  if(dn.on){const n=+dn.seats||6;L.push(['طاولة طعام '+n+' أشخاص',`${Math.round(DNS[n][0]*100)} × ${Math.round(DNS[n][1]*100)} سم، لون ${cN(q.w.body)}`,(P.dtable||{})[n]||0]);L.push(['كراسي طعام × '+n,'قماش '+FAB[q.b.fab][0],n*(+P.dchair||0)])}
+  return L}
+function lines(q,P){if(isL(q))return lvLines(q,P);const L=[];
   if(q.w.on){const a=q.w.W*q.w.H,r=(P.wM2[q.w.fin]||0)+(q.w.glass?P.glass:0)+(q.w.led?P.led:0),pl=wplan(q.w),ex=Math.max(0,pl.dB+pl.dT-2)*(+P.drawer||0)+Math.max(0,pl.hang-1)*(+P.rail||0);
     L.push(['دولاب '+f2(q.w.W)+' × '+f2(q.w.H)+' م',`${FIN[q.w.fin]}، أبواب ${cN(q.w.door)}، هيكل ${cN(q.w.body)}${q.w.glass?'، أبواب زجاج':''}${q.w.led?'، إضاءة ليد':''}، تعليقة ملابس × ${pl.hang}، دروج سفلية × ${pl.dB}${pl.dT?'، دروج علوية × '+pl.dT:''}`,a*r+ex])}
-  if(q.b.on)L.push(['سرير '+q.b.size+' × 200',(q.b.head==='up'?'رأس منجّد قماش '+FAB[q.b.fab][0]:'رأس خشب')+'، قاعدة ألواح',(P.bed[q.b.size]||0)+(q.b.head==='up'?0:P.headWood)]);
-  if(q.d.on)L.push(['تسريحة '+q.d.w+' سم','أدراج سوفت كلوز + مراية، لون '+cN(q.w.body),P.dresser[q.d.w]||0]);
-  if(q.d.on&&q.d.chair)L.push(['كرسي تسريحة','قماش '+FAB[q.b.fab][0],P.chair]);
+  const K=isK(q),bk=K&&q.b.bunk&&canBunk(q),hd=q.b.head==='up'?'رأس منجّد قماش '+FAB[q.b.fab][0]:'رأس خشب';
+  if(q.b.on){if(K)L.push([(bk?'سرير دورين ':'سرير ')+q.b.size+' × '+bLen(q),hd+'، قاعدة ألواح'+(bk?'، سرير فوق بنفس المقاس مع سلّم وسياج حماية':''),(bk?((P.bunk||{})[q.b.size]||0):((P.kbed||{})[q.b.size]||0))+(q.b.head==='up'?0:(+P.kheadWood||0))]);
+    else L.push(['سرير '+q.b.size+' × 200',hd+'، قاعدة ألواح',(P.bed[q.b.size]||0)+(q.b.head==='up'?0:P.headWood)])}
+  if(q.d.on){if(K)L.push(['مكتب دراسة '+q.d.w+' سم','درج سوفت كلوز + رف علوي، لون '+cN(q.w.body),(P.desk||{})[q.d.w]||0]);else L.push(['تسريحة '+q.d.w+' سم','أدراج سوفت كلوز + مراية، لون '+cN(q.w.body),P.dresser[q.d.w]||0])}
+  if(q.d.on&&q.d.chair)L.push(K?['كرسي مكتب','قماش '+FAB[q.b.fab][0],+P.kchair||0]:['كرسي تسريحة','قماش '+FAB[q.b.fab][0],P.chair]);
+  if(K&&q.k&&q.k.shelf)L.push(['رف كتب وألعاب','80 × 180 سم، 5 رفوف، لون '+cN(q.w.body),+P.kshelf||0]);
   if(q.ns>0)L.push(['كومودينو × '+q.ns,'درجين سوفت كلوز',q.ns*P.ns]);
   return L}
-function totals(q){const L=lines(q,SELL),sub=L.reduce((s,l)=>s+l[2],0),del=+q.x.del||0,dis=+q.x.dis||0,cp=q.x.cp||null;let cpd=0;if(cp)cpd=Math.min(sub,Math.round(cp.type==='pct'?sub*(+cp.val||0)/100:(+cp.val||0)));return{L,sub,del,dis,cp,cpd,total:Math.max(0,sub+del-dis-cpd)}}
+const ROOMF=['kind','kg','room','w','b','d','ns','k','lv','lay'];
+const snapRoom=q=>{const o={};ROOMF.forEach(k=>o[k]=structuredClone(q[k]));return o};
+const isPk=q=>Array.isArray(q.rooms)&&q.rooms.length>1;
+function roomsOf(q){if(!isPk(q))return[q];const b0=blank();return q.rooms.map((r,i)=>i===q.ri?q:{...b0,...r,cust:q.cust,pay:q.pay,x:q.x})}
+function rTitle(q,i){const rs=roomsOf(q),r=rs[i],nm=isL(r)&&r.lv&&!(r.lv.tv&&r.lv.tv.on)&&!(r.lv.bk&&r.lv.bk.on)&&r.lv.dn&&r.lv.dn.on?'طاولة طعام':(r.kind||'m')==='m'?'غرفة نوم ماستر':roomName(r);const same=rs.filter((x,j)=>j<i&&roomName(x)===roomName(r)).length;return nm+(same?' '+(same+1):'')}
+function quoteTitle(q){return isPk(q)?'باكج '+q.rooms.length+' غرف ('+roomsOf(q).map((r,i)=>rTitle(q,i)).join(' + ')+')':roomName(q)}
+function allLines(q,P){if(!isPk(q))return lines(q,P);const out=[];roomsOf(q).forEach((r,i)=>{const t=rTitle(q,i);lines(r,P).forEach(l=>out.push([l[0],l[1],l[2],t]))});return out}
+function syncRooms(){if(isPk(Q)||Array.isArray(Q.rooms)&&Q.rooms.length)Q.rooms[Q.ri||0]=snapRoom(Q)}
+function totals(q){const L=allLines(q,SELL),sub=L.reduce((s,l)=>s+l[2],0),del=+q.x.del||0,dis=+q.x.dis||0,cp=q.x.cp||null;let cpd=0;if(cp)cpd=Math.min(sub,Math.round(cp.type==='pct'?sub*(+cp.val||0)/100:(+cp.val||0)));return{L,sub,del,dis,cp,cpd,total:Math.max(0,sub+del-dis-cpd)}}
 const termsOf=(q,t)=>q.pay&&q.pay.terms==='x'?(q.pay.custom||'حسب الاتفاق'):TERMS[(q.pay&&q.pay.terms)||'50']+(t&&isBN(q)?` (${f0(t.total/4)} ريال كل شهر)`:'');
 const cpLabel=cp=>'كوبون '+cp.code+(cp.name?' ('+cp.name+')':'')+(cp.type==='pct'?' '+cp.val+'%':'');
 const daysOf=q=>(q.days||'').trim()||SELL.days||'14–21 يوم';
 const payOf=(q,t)=>{const paid=+(q.pay&&q.pay.paid)||0;return{paid,rem:Math.max(0,t.total-paid),st:paid<=0?'none':paid>=t.total?'full':'dep'}};
 const disOk=t=>admin||!t.sub||t.dis/t.sub*100<=(+SELL.maxDisc||0)+1e-9;
-function costOf(q,t){if(!COST)return null;const c=lines(q,COST).reduce((s,l)=>s+l[2],0)+(+q.x.del||0)*0.6,comm=t.total*(COST.comm||0)/100;const fee=isBN(q)?t.total*(+COST.bnpl||0)/100:0;const m=t.total-c-comm-fee;return{c,comm,fee,m,pct:t.total?m/t.total*100:0,net:(t.total-c)/1.15-comm-fee}}
+function costOf(q,t){if(!COST)return null;const c=allLines(q,COST).reduce((s,l)=>s+l[2],0)+(+q.x.del||0)*0.6,comm=t.total*(COST.comm||0)/100;const fee=isBN(q)?t.total*(+COST.bnpl||0)/100:0;const m=t.total-c-comm-fee;return{c,comm,fee,m,pct:t.total?m/t.total*100:0,net:(t.total-c)/1.15-comm-fee}}
 
 /* ---------- production orders (Arabic + English) ---------- */
 const JST={cut:'بانتظار القص',band:'قص وشريط',asm:'تجميع',uph:'تنجيد',ready:'جاهز للتركيب',done:'تم التركيب'};
@@ -395,17 +455,20 @@ function wardrobeSheet(s){const p=wplan(s.w),{W,H,t,pl,n,secs,sw}=p,D=600,dH=H-p
     ...bayTxt.map((x,i)=>[i?['','']:['التقسيم','Layout'],x]),
     [['القاعدة','Base'],[`وزرة ${pl} مم`,`${pl} mm plinth`]],[['الليد','LED'],s.w.led?['بروفايل تحت السقف في كل قسم','Profile under top in each bay']:['لا','No']]];
   return{t:['الدولاب','Wardrobe'],kv,P,HW,svg:svgWardrobe(p),note:['التأكد من قياس الجدار في الموقع قبل القص. القسم 1 هو القسم الأيمن للواقف قدام الدولاب. الارتفاعات من الأرض.','Check the wall size on site before cutting. Bay 1 is the right-hand bay when facing the wardrobe. Heights are from the floor.']}}
-function bedSheet(s){const S=+s.b.size*10,up=s.b.head==='up',hb=1100,fb=fA(s.b.fab),bc=cA(s.w.body);
-  const P=[[['جنب السرير','Bed side rail'],2,2036,300,up?PRAW:P18,up?'N':'L1W1'],[['رجل السرير (قدّام)','Foot rail'],1,S,300,up?PRAW:P18,up?'N':'L1'],[['عارضة الرأس (خلف)','Head rail (back)'],1,S,300,up?PRAW:P18,'N'],[['عارضة وسطى','Centre beam'],1,2000,120,PRAW,'N'],[['قاعدة المرتبة','Mattress base'],2,S-10,995,PRAW,'N'],
+function bedSheet(s){const S=+s.b.size*10,up=s.b.head==='up',K=isK(s),hb=K?900:1100,fb=fA(s.b.fab),bc=cA(s.w.body),Lm=bLen(s)*10,bk=!!(s.b.bunk&&canBunk(s));
+  const P=[[['جنب السرير','Bed side rail'],2,Lm+36,300,up?PRAW:P18,up?'N':'L1W1'],[['رجل السرير (قدّام)','Foot rail'],1,S,300,up?PRAW:P18,up?'N':'L1'],[['عارضة الرأس (خلف)','Head rail (back)'],1,S,300,up?PRAW:P18,'N'],[['عارضة وسطى','Centre beam'],1,Lm,120,PRAW,'N'],[['قاعدة المرتبة','Mattress base'],2,S-10,Lm/2-5,PRAW,'N'],
     up?[['ظهر رأس السرير (للتنجيد)','Headboard backing (to upholster)'],1,S+80,hb,PRAW,'N']:[['رأس السرير','Headboard'],1,S+80,hb,P18,'ALL']];
-  const fab=up?Math.ceil(((S+380)/1000+(2*2036+S+300)/1000/3)*2)/2:0;
+  if(bk)P.push([['جنب السرير العلوي','Top bunk side rail'],2,Lm+36,200,P18,'L1W1'],[['رجل/رأس السرير العلوي','Top bunk end rail'],2,S,200,P18,'L1'],[['قاعدة المرتبة العلوية','Top bunk mattress base'],2,S-10,Lm/2-5,PRAW,'N'],[['قائم دورين','Bunk post'],4,2000,70,P18,'ALL'],[['سياج حماية','Safety guard rail'],2,Lm,150,P18,'ALL'],[['جنب السلّم','Ladder side'],2,1500,60,P18,'ALL'],[['درجة السلّم','Ladder step'],4,400,60,P18,'ALL']);
+  const fab=up?Math.ceil(((S+380)/1000+(2*(Lm+36)+S+300)/1000/3)*2)/2:0;
   const HW=[[['زاوية تثبيت حديد','Steel corner bracket'],4,['مع 16 برغي','with 16 screws']],[['برغي سرير (فك وتركيب)','Bed bolt (knock-down)'],4,['رأس السرير مع الجوانب','headboard to side rails']],[['مرابط القاعدة','Base cleats'],6,['','']],
     up?[['إسفنج 5 سم','Foam 5 cm'],1,[`${S+80} × ${hb} مم (رأس السرير)`,`${S+80} × ${hb} mm (headboard)`]]:null,up?[['إسفنج 2 سم','Foam 2 cm'],1,['تلبيس الجوانب والرجل','wrap sides and foot rail']]:null,
-    up?[['قماش ('+fb[0]+')','Fabric ('+fb[1]+')'],[fab+' م',fab+' m'],[`عرض الرول 140 سم · الرأس ${(S+380)/1000} م + الجوانب`,`140 cm roll · headboard ${(S+380)/1000} m + sides`]]:null,up?[['دبابيس + غراء إسفنج','Staples + foam glue'],'—',['','']]:null].filter(Boolean);
-  const kv=[[['مقاس المرتبة','Mattress size'],[`${S} × 2000 مم`,`${S} × 2000 mm`]],[['المقاس الخارجي','Outer size'],[`${S+36} × 2036 مم · ارتفاع الهيكل 300 مم`,`${S+36} × 2036 mm · frame height 300 mm`]],
+    up?[['قماش ('+fb[0]+')','Fabric ('+fb[1]+')'],[fab+' م',fab+' m'],[`عرض الرول 140 سم · الرأس ${(S+380)/1000} م + الجوانب`,`140 cm roll · headboard ${(S+380)/1000} m + sides`]]:null,up?[['دبابيس + غراء إسفنج','Staples + foam glue'],'—',['','']]:null,
+    bk?[['برغي تثبيت الدور العلوي M8','M8 bolt for top bunk'],16,['4 لكل قائم','4 per post']]:null,bk?[['زاوية تثبيت بالجدار','Wall anchor bracket'],2,['إلزامي للسلامة','required for safety']]:null].filter(Boolean);
+  const kv=[[['مقاس المرتبة','Mattress size'],[`${S} × ${Lm} مم`+(bk?' (×2)':''),`${S} × ${Lm} mm`+(bk?' (×2)':'')]],[['المقاس الخارجي','Outer size'],[`${S+36} × ${Lm+36} مم · ارتفاع الهيكل 300 مم`,`${S+36} × ${Lm+36} mm · frame height 300 mm`]],
+    ...(bk?[[['سرير دورين','Bunk bed'],['الدور العلوي على ارتفاع 1450 مم · قوائم 2000 مم · سياج حماية 150 مم فوق المرتبة · سلّم 4 درجات على اليمين','Top deck at 1450 mm · 2000 mm posts · 150 mm guard above mattress · 4-step ladder on right']]]:[]),
     [['رأس السرير','Headboard'],up?[`منجّد · ${S+80} × ${hb} مم · قماش ${fb[0]} · خطوط عمودية`,`Upholstered · ${S+80} × ${hb} mm · ${fb[1]} fabric · vertical channels`]:[`خشب ملبّس · ${S+80} × ${hb} مم · لون ${bc[0]}`,`Melamine wood · ${S+80} × ${hb} mm · ${bc[1]}`]],
     [['الهيكل','Frame'],up?['منجّد بنفس القماش','Upholstered, same fabric']:['ملبّس لون '+bc[0],'Melamine, '+bc[1]]]];
-  return{t:['السرير','Bed'],kv,P,HW,svg:svgBed(S,hb),note:up?['التنجيد بعد تجميع الهيكل والتأكد من المقاس. الرأس يُركّب بالبراغي عشان ينفك في التوصيل.','Upholster after assembling and checking the frame. Headboard is bolted so it can be taken apart for delivery.']:null}}
+  return{t:bk?['سرير دورين','Bunk bed']:['السرير','Bed'],kv,P,HW,svg:svgBed(S,hb,Lm),note:bk?['الدور العلوي لازم يتثبّت بالجدار. المرتبة العلوية ما تزيد عن 15 سم عشان السياج يكون أعلى منها بـ 15 سم على الأقل.','Top bunk must be anchored to the wall. Top mattress max 15 cm thick so the guard rail stays at least 15 cm above it.']:up?['التنجيد بعد تجميع الهيكل والتأكد من المقاس. الرأس يُركّب بالبراغي عشان ينفك في التوصيل.','Upholster after assembling and checking the frame. Headboard is bolted so it can be taken apart for delivery.']:null}}
 function dresserSheet(s){const w=+s.d.w*10,H=780,D=450,fh=r0((H-60-12)/3),bc=cA(s.w.body);
   const P=[[['جنب','Side'],2,H,D,P18,'L1'],[['سطح','Top'],1,w,D,P18,'L1W2'],[['أرضية','Bottom'],1,w-36,D-20,P18,'L1'],[['قاعدة','Plinth'],1,w-36,60,P18,'L1'],[['واجهة درج','Drawer front'],3,w-4,fh,P18,'ALL'],[['جنب درج','Drawer side'],6,400,150,P18,'L1'],[['أمام وظهر درج داخلي','Drawer front/back (box)'],6,w-98,150,P18,'L1'],[['قاع درج','Drawer bottom'],3,w-62,400,P4,'N'],[['ظهر','Back panel'],1,w,H-60,P4,'N']];
   const HW=[[['سكة درج سوفت كلوز (زوج)','Soft-close drawer runner (pair)'],3,['طول 400 مم','400 mm long']],[['مقبض','Handle'],3,['في نص الواجهة','centre of front']],[['مراية + إطار','Mirror + frame'],1,[`${w-300} × 800 مم`,`${w-300} × 800 mm`]],[['وصلة تجميع','Cam lock'],8,['','']],s.d.chair?[['كرسي تسريحة (جاهز)','Dresser stool (ready-made)'],1,['قماش '+FAB[s.b.fab][0],(FAB_EN[s.b.fab]||'')+' fabric']]:null].filter(Boolean);
@@ -413,7 +476,24 @@ function dresserSheet(s){const w=+s.d.w*10,H=780,D=450,fh=r0((H-60-12)/3),bc=cA(
 function nsSheet(s){const c=s.ns,P=[[['جنب','Side'],2*c,500,420,P18,'L1'],[['سطح','Top'],c,500,420,P18,'L1W2'],[['أرضية','Bottom'],c,464,400,P18,'L1'],[['قاعدة','Plinth'],c,464,60,P18,'L1'],[['واجهة درج','Drawer front'],2*c,496,216,P18,'ALL'],[['جنب درج','Drawer side'],4*c,350,120,P18,'L1'],[['أمام وظهر درج داخلي','Drawer front/back (box)'],4*c,402,120,P18,'L1'],[['قاع درج','Drawer bottom'],2*c,438,350,P4,'N'],[['ظهر','Back panel'],c,500,440,P4,'N']];
   return{t:['الكومودينو × '+c,'Nightstand × '+c],kv:[[['العدد','Quantity'],String(c)],[['المقاس للحبة','Size (each)'],['500 × 500 × 420 مم','500 × 500 × 420 mm']],[['الأدراج','Drawers'],['درجين لكل حبة · واجهة 496 × 216 مم','2 drawers each · front 496 × 216 mm']],[['اللون','Colour'],cI(s.w.body)]],P,
     HW:[[['سكة درج سوفت كلوز (زوج) 350 مم','Soft-close runner (pair) 350 mm'],2*c,['','']],[['مقبض','Handle'],2*c,['','']],[['وصلة تجميع','Cam lock'],4*c,['','']]],svg:svgNs(),note:['الكمية في الجدول لكل الحبّات.','Quantities in the table are for all units.']}}
-function sheets(s){const a=[];if(s.w&&s.w.on)a.push(wardrobeSheet(s));if(s.b&&s.b.on)a.push(bedSheet(s));if(s.d&&s.d.on)a.push(dresserSheet(s));if(s.ns>0)a.push(nsSheet(s));return a}
+function deskSheet(s){const w=+s.d.w*10,H=750,D=600,bc=cA(s.w.body);
+  const P=[[['سطح المكتب','Desk top'],1,w,D,P18,'ALL'],[['رجل جانبية','Side leg panel'],1,H-18,D-20,P18,'L1'],[['جنب وحدة الأدراج','Pedestal side'],2,600,400,P18,'L1'],[['واجهة درج','Drawer front'],2,396,280,P18,'ALL'],[['جنب درج','Drawer side'],4,350,150,P18,'L1'],[['أمام وظهر درج داخلي','Drawer front/back (box)'],4,300,150,P18,'L1'],[['قاع درج','Drawer bottom'],2,336,350,P4,'N'],[['لوح خلفي مقوّي','Modesty panel'],1,w-436,300,P18,'L1'],[['رف علوي (على الجدار)','Wall shelf above desk'],1,w,250,P18,'L1W2']];
+  const HW=[[['سكة درج سوفت كلوز (زوج) 350 مم','Soft-close runner (pair) 350 mm'],2,['','']],[['مقبض','Handle'],2,['','']],[['وصلة تجميع','Cam lock'],10,['','']],[['حامل رف مخفي','Concealed shelf bracket'],2,['للرف العلوي، على ارتفاع 1250 مم من الأرض','for the wall shelf, 1250 mm from floor']],s.d.chair?[['كرسي مكتب (جاهز)','Desk chair (ready-made)'],1,['قماش '+FAB[s.b.fab][0],(FAB_EN[s.b.fab]||'')+' fabric']]:null].filter(Boolean);
+  return{t:['مكتب دراسة','Study desk'],kv:[[['المقاس','Size'],[`${w} × ${H} × ${D} مم`,`${w} × ${H} × ${D} mm`]],[['الأدراج','Drawers'],['وحدة درجين على اليمين، عرض 400 مم','2-drawer pedestal on the right, 400 mm wide']],[['اللون','Colour'],cI(s.w.body)],[['الرف العلوي','Wall shelf'],[`${w} × 250 مم على ارتفاع 1250 مم`,`${w} × 250 mm at 1250 mm height`]]],P,HW,svg:'',note:null}}
+function shelfSheet(s){const P=[[['جنب','Side'],2,1800,350,P18,'L1'],[['رف','Shelf'],6,764,330,P18,'L1'],[['ظهر','Back panel'],1,800,1800,P4,'N']];
+  return{t:['رف كتب وألعاب','Book & toy shelf'],kv:[[['المقاس','Size'],['800 × 1800 × 350 مم','800 × 1800 × 350 mm']],[['الرفوف','Shelves'],['5 رفوف مفتوحة + سطح','5 open shelves + top']],[['اللون','Colour'],cI(s.w.body)]],P,HW:[[['وصلة تجميع','Cam lock'],12,['','']],[['زاوية تثبيت بالجدار','Wall anchor bracket'],2,['إلزامي لغرف الأطفال','required in kids rooms']]],svg:'',note:['الرف لازم يتثبّت بالجدار عشان ما ينقلب على الطفل.','The shelf must be anchored to the wall so it cannot tip onto a child.']}}
+function tvSheet(s){const t=s.lv.tv,W=Math.round((+t.W||3)*1000),H=Math.round((+t.H||2.6)*1000),sz=TVS[t.size||65]||TVS[65],cw=Math.round(Math.min(W-100,Math.max(sz[0]*1000+400,W*0.7))),m=t.fin==='paint'?PRAW:P18,cols=Math.ceil(W/1200);
+  const P=[[['ألواح الخلفية','Back wall panels'],cols,Math.round(W/cols),H,m,'ALL'],[['سطح وأرضية الوحدة المعلّقة','Floating unit top/bottom'],2,cw,400,P18,'L1W2'],[['جنب الوحدة','Unit side'],2,380,400,P18,'L1'],[['واجهة درج / باب قلاب','Unit drawer / flap front'],Math.max(2,Math.round(cw/600)),Math.round(cw/Math.max(2,Math.round(cw/600)))-4,376,P18,'ALL'],[['ظهر الوحدة','Unit back'],1,cw,380,P4,'N']];
+  if(t.side){const sw=Math.round(Math.min(600,((W-sz[0]*1000)/2-250)));if(sw>200)P.push([['رف جانبي عائم','Floating side shelf'],8,sw,250,P18,'ALL'])}
+  const HW=[[['حامل تلفزيون جداري','TV wall bracket'],1,[`لشاشة ${t.size} بوصة · مركز الشاشة على ارتفاع 1400 مم`,`for ${t.size}" screen · screen centre at 1400 mm`]],[['حديد تعليق الوحدة','Floating unit hanging rail'],1,[`${cw} مم`,`${cw} mm`]],[['مفصلة قلاب / سكة درج','Flap hinge / drawer runner'],Math.max(2,Math.round(cw/600))*2,['','']],[['فتحة تمديد كيابل','Cable grommet'],2,['خلف الشاشة وفوق الوحدة','behind screen and above unit']],t.led?[['شريط ليد + محوّل','LED strip + driver'],1,[`${Math.round((sz[0]+sz[1])*2*1000)} مم حول الشاشة`,`${Math.round((sz[0]+sz[1])*2*1000)} mm around screen`]]:null,t.side?[['حامل رف مخفي','Concealed shelf bracket'],16,['2 لكل رف','2 per shelf']]:null].filter(Boolean);
+  return{t:['ديكور التلفزيون','TV wall unit'],kv:[[['المقاس','Size'],[`${W} × ${H} مم`,`${W} × ${H} mm`]],[['الشاشة','Screen'],[`${t.size} بوصة · ${Math.round(sz[0]*1000)} × ${Math.round(sz[1]*1000)} مم`,`${t.size}" · ${Math.round(sz[0]*1000)} × ${Math.round(sz[1]*1000)} mm`]],[['الوحدة المعلّقة','Floating unit'],[`${cw} × 400 × 400 مم على ارتفاع 300 مم`,`${cw} × 400 × 400 mm at 300 mm height`]],[['الخلفية','Back panel'],cI(s.w.door)],[['الوحدة والرفوف','Unit & shelves'],cI(s.w.body)]],P,HW,svg:'',note:['أكّد مكان أفيش الكهرباء والدش مع العميل قبل القص. التمديدات خلف الخلفية.','Confirm power and satellite outlet positions with the customer before cutting. Cables run behind the back panel.']}}
+function bkSheet(s){const b=s.lv.bk,W=Math.round((+b.W||2.4)*1000),H=Math.round((+b.H||2.6)*1000),cols=Math.max(1,Math.round(W/800)),rows=Math.max(2,Math.round(H/350)),cw=Math.round((W-(cols+1)*18)/cols);
+  const P=[[['جنب / فاصل','Side / divider'],cols+1,H,350,P18,'L1'],[['رف','Shelf'],cols*(rows+1),cw,330,P18,'L1'],[['ظهر','Back panel'],Math.ceil(W/1200),Math.round(W/Math.ceil(W/1200)),H,P4,'N']];
+  return{t:['مكتبة كتب','Bookcase'],kv:[[['المقاس','Size'],[`${W} × ${H} × 350 مم`,`${W} × ${H} × 350 mm`]],[['التقسيم','Layout'],[`${cols} أعمدة × ${rows} صفوف · عرض الخانة ${cw} مم`,`${cols} columns × ${rows} rows · bay ${cw} mm`]],[['اللون','Colour'],cI(s.w.body)]],P,HW:[[['وصلة تجميع','Cam lock'],(cols+1)*(rows+1)*2,['','']],[['زاوية تثبيت بالجدار','Wall anchor bracket'],Math.max(2,cols),['إلزامي','required']]],svg:'',note:['المكتبة لازم تتثبّت بالجدار.','The bookcase must be anchored to the wall.']}}
+function dnSheet(s){const n=+s.lv.dn.seats||6,[tw,td]=DNS[n],W=tw*1000,Dp=td*1000;
+  const P=[[['سطح الطاولة','Table top'],1,W,Dp,P18,'ALL'],[['سطح مضاعف (تحت)','Top doubler (under)'],1,W-100,Dp-100,P18,'N'],[['رجل','Leg'],4,720,70,P18,'ALL'],[['حزام طولي','Long apron'],2,W-200,100,P18,'L1'],[['حزام عرضي','Short apron'],2,Dp-200,100,P18,'L1']];
+  return{t:['طاولة طعام','Dining table'],kv:[[['المقاس','Size'],[`${W} × ${Dp} × 750 مم`,`${W} × ${Dp} × 750 mm`]],[['الكراسي','Chairs'],[`${n} كراسي جاهزة · قماش ${FAB[s.b.fab][0]}`,`${n} ready-made chairs · ${FAB_EN[s.b.fab]||''} fabric`]],[['اللون','Colour'],cI(s.w.body)]],P,HW:[[['زاوية تثبيت حديد','Steel corner bracket'],4,['','']],[['كرسي طعام (جاهز)','Dining chair (ready-made)'],n,['قماش '+FAB[s.b.fab][0],(FAB_EN[s.b.fab]||'')+' fabric']]],svg:'',note:null}}
+function sheets(s){if(isL(s)){const a=[],v=s.lv||{};if(v.tv&&v.tv.on)a.push(tvSheet(s));if(v.bk&&v.bk.on)a.push(bkSheet(s));if(v.dn&&v.dn.on)a.push(dnSheet(s));return a}const a=[],K=isK(s);if(s.w&&s.w.on)a.push(wardrobeSheet(s));if(s.b&&s.b.on)a.push(bedSheet(s));if(s.d&&s.d.on)a.push(K?deskSheet(s):dresserSheet(s));if(s.ns>0)a.push(nsSheet(s));if(K&&s.k&&s.k.shelf)a.push(shelfSheet(s));return a}
 function sumBoards(P){let a18=0,aR=0,a4=0,e=0;P.forEach(([,q,L,W,m,ed])=>{const ar=q*L*W/1e6;if(m===P18)a18+=ar;else if(m===PRAW)aR+=ar;else a4+=ar;e+=q*em(ed,L,W)});return{b18:Math.ceil(a18*1.12/3.36),bR:Math.ceil(aR*1.12/2.98),b4:Math.ceil(a4*1.1/2.98),a18,aR,a4,e:Math.ceil(e*1.08)}}
 /* drawings: SVG labels bilingual (two lines) */
 const SV=(w,h,inner)=>`<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px;display:block;margin:auto" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Sans Arabic',Tajawal,Tahoma,sans-serif" font-size="12" fill="none" stroke="#2a211b">${inner}</svg>`;
@@ -435,7 +515,7 @@ function svgWardrobe(p){const{W,H,pl,secs,sw,t,n}=p,s=Math.min(520/W,380/H),ox=4
   for(let i=1;i<n;i++)g+=`<line x1="${X(W/n*i)}" y1="${Y(H-8)}" x2="${X(W/n*i)}" y2="${Y(pl+4)}" stroke="#b9773c" stroke-dasharray="3 5" stroke-width=".8"/>`;
   g+=dimH(X(0),X(W),Y(0)+22,W+' mm')+dimV(X(W)+18,Y(H),Y(0),H+' mm')+dimV(X(0)-16,Y(pl),Y(0),pl);
   return SV(W*s+90,H*s+70,g)+cap2('منظر أمامي بدون أبواب · المربعات = الدروج · الخط الغامق = عمود التعليق · الأرقام البرتقالية ارتفاعات من الأرض بالمليمتر','Front view without doors · boxes = drawers · thick line = hanging rail · orange numbers = heights from floor in mm')}
-function svgBed(S,hb){const s=Math.min(360/(S+36),300/2136),ox=40,oy=20,W=(S+36)*s,L=2036*s;return SV(W+110,L+80,`<rect x="${ox}" y="${oy+20}" width="${W}" height="${L}" stroke-width="2"/><rect x="${ox+18*s}" y="${oy+20+18*s}" width="${S*s}" height="${2000*s}" fill="#f1e6d8"/><rect x="${ox-22*s}" y="${oy}" width="${W+44*s}" height="20" fill="#cbb8a0"/><text x="${ox+W/2}" y="${oy+14}" text-anchor="middle" stroke="none" fill="#2a211b">رأس السرير · Headboard ${S+80} × ${hb}</text>`+tx2(ox+W/2,oy+20+L/2,`المرتبة ${S} × 2000`,`Mattress ${S} × 2000`)+dimH(ox,ox+W,oy+L+44,(S+36)+' mm')+dimV(ox+W+18,oy+20,oy+20+L,'2036 mm'))+cap2('منظر من فوق · المقاسات بالمليمتر','Top view · all sizes in mm')}
+function svgBed(S,hb,Lm=2000){const s=Math.min(360/(S+36),300/(Lm+136)),ox=40,oy=20,W=(S+36)*s,L=(Lm+36)*s;return SV(W+110,L+80,`<rect x="${ox}" y="${oy+20}" width="${W}" height="${L}" stroke-width="2"/><rect x="${ox+18*s}" y="${oy+20+18*s}" width="${S*s}" height="${Lm*s}" fill="#f1e6d8"/><rect x="${ox-22*s}" y="${oy}" width="${W+44*s}" height="20" fill="#cbb8a0"/><text x="${ox+W/2}" y="${oy+14}" text-anchor="middle" stroke="none" fill="#2a211b">رأس السرير · Headboard ${S+80} × ${hb}</text>`+tx2(ox+W/2,oy+20+L/2,`المرتبة ${S} × ${Lm}`,`Mattress ${S} × ${Lm}`)+dimH(ox,ox+W,oy+L+44,(S+36)+' mm')+dimV(ox+W+18,oy+20,oy+20+L,(Lm+36)+' mm'))+cap2('منظر من فوق · المقاسات بالمليمتر','Top view · all sizes in mm')}
 function svgDresser(w,H,fh){const s=Math.min(420/w,300/(H+850)),ox=40,oy=20,X=v=>ox+v*s,Y=v=>oy+(H+850-v)*s;let g=`<rect x="${X(150)}" y="${Y(H+850)}" width="${(w-300)*s}" height="${800*s}" fill="#e7eef2"/>`+tx2(X(w/2),Y(H+450),`مراية ${w-300} × 800`,`Mirror ${w-300} × 800`)+`<rect x="${X(0)}" y="${Y(H)}" width="${w*s}" height="${H*s}" stroke-width="2"/>`;
   for(let i=0;i<3;i++){const y0=60+4+i*(fh+4);g+=`<rect x="${X(2)}" y="${Y(y0+fh)}" width="${(w-4)*s}" height="${fh*s}" fill="#f1e6d8"/><line x1="${X(w/2-60)}" y1="${Y(y0+fh/2)}" x2="${X(w/2+60)}" y2="${Y(y0+fh/2)}" stroke-width="3"/>`}
   return SV(w*s+100,(H+850)*s+60,g+dimH(X(0),X(w),Y(0)+22,w+' mm')+dimV(X(w)+18,Y(H),Y(0),H+' mm'))+cap2('منظر أمامي · المقاسات بالمليمتر','Front view · all sizes in mm')}
@@ -443,22 +523,36 @@ function svgNs(){const s=0.5,ox=40,oy=20;let g=`<rect x="${ox}" y="${oy}" width=
   return SV(500*s+100,500*s+60,g+dimH(ox,ox+250,oy+250+22,'500 mm')+dimV(ox+268,oy,oy+250,'500 mm'))+cap2('منظر أمامي للحبة · المقاسات بالمليمتر','Front view (one unit) · all sizes in mm')}
 const TH=(ar,en,c='')=>`<th${c?` class="${c}"`:''}>${bi([ar,en])}</th>`;
 function partsTable(P){return`<table class="pt"><thead><tr>${TH('#','No.','n')}${TH('القطعة','Part')}${TH('العدد','Qty','n')}${TH('الطول','Length','n')}${TH('العرض','Width','n')}${TH('الخامة','Material')}${TH('الشريط','Edge band')}</tr></thead><tbody>${P.map((p,i)=>`<tr><td class="n">${i+1}</td><td>${bi(p[0])}</td><td class="n">${p[1]}</td><td class="n">${p[2]}</td><td class="n">${p[3]}</td><td>${bi(p[4])}</td><td>${bi(EG[p[5]])}</td></tr>`).join('')}</tbody></table>`}
-function jobPages(job,logo){const s=job.spec,sh=sheets(s),N=sh.length+1,c=s.cust||{},co=c.type==='co';
+function svgPlan(s){const L=Math.max(2.5,+s.room.L||4.5),D=Math.max(2.5,+s.room.W||4),c=layoutOf(L,D,s),sc=Math.min(600/L,440/D),ox=60,oy=50,X=v=>ox+v*sc,Y=v=>oy+v*sc,W=L*sc,H=D*sc;
+  const col={w:'#e8d9c4',b:'#d9cbb6',d:'#e7e0d4',k:'#efe6d6',door:'#ffffff',win:'#cfe3ef'};
+  let g=`<rect x="${ox}" y="${oy}" width="${W}" height="${H}" fill="#faf7f2" stroke="#2a211b" stroke-width="6"/>`;
+  (c.items||[]).forEach(it=>{const[x0,x1,z0,z1]=it.r,w=(x1-x0)*sc,h=(z1-z0)*sc;
+    if(it.win){g+=`<rect x="${X(x0)}" y="${Y(z0)-3}" width="${w}" height="${Math.max(h,8)}" fill="#9cc6df" stroke="#3d6f8e"/>`}
+    else if(it.door){const cc=c.door,hg=cc.hinge==='r'?1:-1;g+=`<rect x="${X(x0)}" y="${Y(z0)}" width="${w}" height="${h}" fill="none" stroke="#b9773c" stroke-dasharray="6 5"/>`}
+    else g+=`<rect x="${X(x0)}" y="${Y(z0)}" width="${w}" height="${h}" fill="${col[it.k]||'#eee'}" stroke="#6b5a48" stroke-width="1.5"/>`;
+    g+=`<text x="${X((x0+x1)/2)}" y="${Y((z0+z1)/2)+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#2a211b" stroke="none">${esc(it.n)}</text>`;
+    if(!it.win&&!it.door)g+=`<text x="${X((x0+x1)/2)}" y="${Y((z0+z1)/2)+22}" text-anchor="middle" font-size="11" fill="#5a4c40" stroke="none" >\u200E${Math.round((x1-x0)*100)} × ${Math.round((z1-z0)*100)} سم</text>`;
+    g+=`<text x="${X(x0)+3}" y="${Y(z0)-5}" font-size="10" fill="#8a7a6a" stroke="none" >\u200E↤${Math.round(x0*100)} · ↥${Math.round(z0*100)}</text>`});
+  g+=`<text x="${ox+W/2}" y="${oy-16}" text-anchor="middle" font-size="13" fill="#2a211b" stroke="none">الجدار الخلفي · Back wall · ${Math.round(L*100)} cm</text><text x="${ox+W/2}" y="${oy+H+26}" text-anchor="middle" font-size="13" fill="#2a211b" stroke="none">الجدار الأمامي · Front wall</text><text x="${ox-14}" y="${oy+H/2}" text-anchor="middle" font-size="13" fill="#2a211b" stroke="none" transform="rotate(-90 ${ox-14} ${oy+H/2})">اليسار · Left · ${Math.round(D*100)} cm</text><text x="${ox+W+16}" y="${oy+H/2}" text-anchor="middle" font-size="13" fill="#2a211b" stroke="none" transform="rotate(90 ${ox+W+16} ${oy+H/2})">اليمين · Right</text>`;
+  return`<svg viewBox="0 0 ${W+120} ${H+100}" width="100%" style="max-height:150mm" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans Arabic,Tajawal,sans-serif">${g}</svg>`+cap2('منظر من فوق · الأرقام الصغيرة: البعد عن الجدار اليسار ↤ والجدار الخلفي ↥ بالسنتيمتر · الخط المنقط: مساحة فتح باب الغرفة','Top view · small numbers: distance from left wall ↤ and back wall ↥ in cm · dashed: room door swing area')+(c.warn?`<p class="cap" style="color:#a5402d">⚠ ${esc(c.warn)}</p>`:'')}
+const roomEn=r=>isL(r)?'Living room':isK(r)?'Kids bedroom'+(r.kg==='g'?' (girls)':r.kg==='b'?' (boys)':''):'Master bedroom';
+function jobPages(job,logo){const s=job.spec,PK=isPk(s),RS=roomsOf(s),sh=PK?RS.flatMap((r,i)=>sheets(r).map(x=>({...x,t:[rTitle(s,i)+' · '+x.t[0],roomEn(r)+' · '+x.t[1]]}))):sheets(s),N=sh.length+1+RS.length,c=s.cust||{},co=c.type==='co';
   const head=(i,t)=>`<div class="ph">${logo?`<img src="${logo}" alt="">`:'<b class="wm">توب ديكور<small dir="ltr">TOP DECOR</small></b>'}<div><b>أمر تشغيل <bdi dir="ltr">${esc(job.no)}</bdi></b><b class="en" dir="ltr">Production Order ${esc(job.no)}</b><span>${esc(t[0])} · ${esc(t[1])} · صفحة ${i} من ${N} · <bdi dir="ltr">Page ${i} of ${N}</bdi></span></div></div>`;
   const all=sh.reduce((a,x)=>a.concat(x.P),[]),tb=sumBoards(all),dc=cA(s.w.door),bc=cA(s.w.body),fb=fA(s.b.fab);
   const H3=(ar,en)=>`<h3>${ar} <span class="en3" dir="ltr">${en}</span></h3>`;
   const cust=co?`${c.coName||''} · المسؤول ${c.name||''}`:(c.name||'');
   let h=`<section class="page">${head(1,['الغلاف','Cover'])}<h2>${esc(co?(c.coName||''):(c.name||''))}</h2>
-  <table class="kv"><tbody>${[[['رقم العرض','Quote no.'],job.quoteNo],[['تاريخ الإرسال للتشغيل','Sent to production'],new Date(job.sentAt).toLocaleDateString('en-GB')],[['العميل','Customer'],cust],[['الجوال','Mobile'],c.phone],[['الحي / العنوان','District / address'],[c.area,c.addr].filter(Boolean).join(' · ')],[['مدة التنفيذ والتركيب','Lead time incl. installation'],[daysOf(s),daysEn(s)]],[['التشطيب','Finish'],[FIN[s.w.fin],FIN_EN[s.w.fin]]],[['ألوان','Colours'],[`أبواب: ${dc[0]} · هيكل وقطع: ${bc[0]} · قماش: ${fb[0]}`,`Doors: ${dc[1]} · Carcass & pieces: ${bc[1]} · Fabric: ${fb[1]}`]],[['الكتالوج والمورد','Catalogue & supplier'],(()=>{const a=cI(s.w.door),b=cI(s.w.body);return s.w.door===s.w.body?b:[`أبواب: ${a[0]} | هيكل: ${b[0]}`,`Doors: ${a[1]} | Carcass: ${b[1]}`]})()],[['ملاحظات العميل','Customer notes'],c.note||'—'],[['ملاحظات التشغيل','Production notes'],job.note||'—']].map(r=>`<tr><th>${bi(r[0])}</th><td>${Array.isArray(r[1])?bi(r[1]):`<bdi${/\d/.test(r[1]||'')&&!/\s/.test(r[1]||'')?' dir="ltr"':''}>${esc(r[1]||'—')}</bdi>`}</td></tr>`).join('')}</tbody></table>
+  <table class="kv"><tbody>${[[['رقم العرض','Quote no.'],job.quoteNo],[['تاريخ الإرسال للتشغيل','Sent to production'],new Date(job.sentAt).toLocaleDateString('en-GB')],[['نوع الغرفة','Room type'],[quoteTitle(s),PK?'Package: '+RS.map(roomEn).join(' + '):roomEn(s)]],[['العميل','Customer'],cust],[['الجوال','Mobile'],c.phone],[['الحي / العنوان','District / address'],[c.area,c.addr].filter(Boolean).join(' · ')],[['مدة التنفيذ والتركيب','Lead time incl. installation'],[daysOf(s),daysEn(s)]],[['التشطيب','Finish'],(f=>[FIN[f],FIN_EN[f]])(isL(s)?((s.lv&&s.lv.tv&&s.lv.tv.fin)||'mel'):s.w.fin)],[['ألوان','Colours'],[`أبواب: ${dc[0]} · هيكل وقطع: ${bc[0]} · قماش: ${fb[0]}`,`Doors: ${dc[1]} · Carcass & pieces: ${bc[1]} · Fabric: ${fb[1]}`]],[['الكتالوج والمورد','Catalogue & supplier'],(()=>{const a=cI(s.w.door),b=cI(s.w.body);return s.w.door===s.w.body?b:[`أبواب: ${a[0]} | هيكل: ${b[0]}`,`Doors: ${a[1]} | Carcass: ${b[1]}`]})()],[['ملاحظات العميل','Customer notes'],c.note||'—'],[['ملاحظات التشغيل','Production notes'],job.note||'—']].map(r=>`<tr><th>${bi(r[0])}</th><td>${Array.isArray(r[1])?bi(r[1]):`<bdi${/\d/.test(r[1]||'')&&!/\s/.test(r[1]||'')?' dir="ltr"':''}>${esc(r[1]||'—')}</bdi>`}</td></tr>`).join('')}</tbody></table>
   ${(c.spec||'').trim()?`<div class="spq"><h3>طلبات خاصة للعميل <span class="en3" dir="ltr">Customer special requests</span></h3><p>${esc(c.spec.trim()).replace(/\n/g,'<br>')}</p><table class="kv"><tbody><tr><th>${bi(['المندوب المسؤول','Responsible sales rep'])}</th><td>${esc(c.specName||job.byName||'—')}</td></tr><tr><th>${bi(['توقيع المندوب','Sales rep signature'])}</th><td></td></tr></tbody></table><p class="cap" style="text-align:right">المندوب مسؤول عن هذا الطلب لو صعب تنفيذه، ويرجع له المصنع قبل أي تغيير.<br><span dir="ltr">The sales rep is responsible for this request if it is hard to deliver; the factory must refer back to him before any change.</span></p></div>`:''}
-  ${H3('القطع','Items')}<ol>${sh.map(x=>`<li>${bi(x.t)}</li>`).join('')}${s.d&&s.d.on&&s.d.chair?`<li>${bi(['كرسي تسريحة (يُشترى جاهز)','Dresser stool (bought ready-made)'])}</li>`:''}</ol>
+  ${H3('القطع','Items')}<ol>${sh.map(x=>`<li>${bi(x.t)}</li>`).join('')}${!isL(s)&&s.d&&s.d.on&&s.d.chair?`<li>${bi(isK(s)?['كرسي مكتب (يُشترى جاهز)','Desk chair (bought ready-made)']:['كرسي تسريحة (يُشترى جاهز)','Dresser stool (bought ready-made)'])}</li>`:''}</ol>
   ${H3('الخامات الإجمالية للطلب','Total materials for the order')}<table class="kv"><tbody>
   <tr><th>${bi(['ألواح ملبّسة 18 مم (1.20 × 2.80)','Melamine boards 18 mm (1.20 × 2.80)'])}</th><td>${bi([`${tb.b18} لوح · ${bc[0]}`+(s.w.door!==s.w.body?` + أبواب ${dc[0]} (احسبها من جدول الدولاب)`:''),`${tb.b18} boards · ${bc[1]}`+(s.w.door!==s.w.body?` + doors in ${dc[1]} (see wardrobe table)`:'')])}</td></tr>
   <tr><th>${bi(['MDF خام 18 مم (1.22 × 2.44)','Raw MDF 18 mm (1.22 × 2.44)'])}</th><td>${bi([tb.bR+' لوح',tb.bR+' boards'])}</td></tr>
   <tr><th>${bi(['ظهر 4 مم','Back panel 4 mm'])}</th><td>${bi([tb.b4+' لوح',tb.b4+' boards'])}</td></tr>
   <tr><th>${bi(['شريط حواف','Edge banding'])}</th><td>${bi([tb.e+' متر (شامل 8% هدر)',tb.e+' m (incl. 8% waste)'])}</td></tr></tbody></table>
   ${H3('التوقيعات','Sign-off')}<table class="sig"><tbody>${[['القص','Cutting'],['الشريط','Edge banding'],['الحفر و CNC','Drilling / CNC'],['التجميع','Assembly'],['التنجيد','Upholstery'],['فحص الجودة','Quality check'],['التركيب','Installation']].map(x=>`<tr><th>${bi(x)}</th><td>${bi(['الاسم: ............','Name: ............'])}</td><td>${bi(['التاريخ: ........','Date: ........'])}</td><td>${bi(['☐ تم','☐ Done'])}</td></tr>`).join('')}</tbody></table></section>`;
-  sh.forEach((x,i)=>{const b=sumBoards(x.P);h+=`<section class="page">${head(i+2,x.t)}<h2>${esc(x.t[0])} <span class="en3" dir="ltr">${esc(x.t[1])}</span></h2><table class="kv"><tbody>${x.kv.map(r=>`<tr><th>${bi(r[0])}</th><td>${bi(r[1])}</td></tr>`).join('')}</tbody></table>${x.svg}
+  RS.forEach((r,ri)=>{const tt=PK?rTitle(s,ri):'',te=PK?roomEn(r):'';h+=`<section class="page">${head(2+ri,[(tt?tt+' · ':'')+'مخطط الغرفة',(te?te+' · ':'')+'Room plan'])}<h2>مخطط ${esc(tt||'الغرفة')} <span class="en3" dir="ltr">${esc(te?te+' plan':'Room plan')}</span></h2><p>${esc('مقاس الغرفة '+f2(+r.room.L||4.5)+' × '+f2(+r.room.W||4)+' م · مكان كل قطعة كما اتفق عليه مع العميل')} <span class="en" dir="ltr">Room ${f2(+r.room.L||4.5)} × ${f2(+r.room.W||4)} m · placement as agreed with the customer</span></p>${svgPlan(r)}</section>`});
+  sh.forEach((x,i)=>{const b=sumBoards(x.P);h+=`<section class="page">${head(i+2+RS.length,x.t)}<h2>${esc(x.t[0])} <span class="en3" dir="ltr">${esc(x.t[1])}</span></h2><table class="kv"><tbody>${x.kv.map(r=>`<tr><th>${bi(r[0])}</th><td>${bi(r[1])}</td></tr>`).join('')}</tbody></table>${x.svg}
   ${H3('قائمة القص (بالمليمتر · الطول × العرض)','Cutting list (mm · length × width)')}${partsTable(x.P)}${cap2(`ألواح: ${b.b18?b.b18+' ملبّس 18 · ':''}${b.bR?b.bR+' خام 18 · ':''}${b.b4?b.b4+' ظهر 4 مم · ':''}شريط ${b.e} م · اتجاه العروق مع الطول`,`Boards: ${b.b18?b.b18+' melamine 18 · ':''}${b.bR?b.bR+' raw MDF 18 · ':''}${b.b4?b.b4+' back 4 mm · ':''}edge band ${b.e} m · grain along length`)}
   ${H3('الإكسسوارات','Hardware')}<table class="pt"><thead><tr>${TH('البند','Item')}${TH('الكمية','Qty','n')}${TH('ملاحظة','Note')}</tr></thead><tbody>${x.HW.map(r=>`<tr><td>${bi(r[0])}</td><td class="n">${bi(r[1])}</td><td>${r[2]&&r[2][0]?bi(r[2]):''}</td></tr>`).join('')}</tbody></table>${x.note?`<p class="warnp">${esc(x.note[0])}<br><span dir="ltr">${esc(x.note[1])}</span></p>`:''}</section>`});
   return h}
@@ -473,7 +567,7 @@ async function logoData(){if(!SELL.logo)return'';try{const r=await fetch('/_blob
 
 /* ---------- 3D ---------- */
 const cv=$('#c'),fig=$('#fig');
-const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=0.92;
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=0.92;
 const S=new THREE.Scene();S.background=new THREE.Color(0xe7e9ea);
 const cam=new THREE.PerspectiveCamera(50,1,0.05,100);
 if(THREE.RoomEnvironment){const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new THREE.RoomEnvironment(),0.04).texture}
@@ -496,19 +590,50 @@ const doorM=Mat(CAT[2][1],.55),bodyM=Mat(CAT[0][1],.55),fabM=new THREE.MeshStand
 function box(w,h,d,mat,x,y,z,par){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y+h/2,z);m.castShadow=m.receiveShadow=true;par.add(m);return m}
 function tag(t,x,y,z,s=.15){const c=document.createElement('canvas'),g=c.getContext('2d'),fs=56;g.font=`800 ${fs}px Tajawal,sans-serif`;const w=Math.ceil(g.measureText(t).width)+48;c.width=w;c.height=fs+30;g.font=`800 ${fs}px Tajawal,sans-serif`;g.direction='rtl';g.fillStyle='rgba(185,119,60,.95)';g.beginPath();g.moveTo(20,0);g.arcTo(w,0,w,c.height,20);g.arcTo(w,c.height,0,c.height,20);g.arcTo(0,c.height,0,0,20);g.arcTo(0,0,w,0,20);g.fill();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,c.height/2+3);const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false}));sp.renderOrder=9;sp.scale.set(s*w/c.height,s,1);sp.position.set(x,y,z);return sp}
 let G=null,doors=[],doorT=0,doorTgt=0;
+/* ---------- room layout ---------- */
+const WALLS=[['back','الخلفي'],['left','اليسار'],['right','اليمين'],['front','الأمامي']];
+let LAYC=null;
+const wlenOf=(w,L,D)=>w==='back'||w==='front'?L:D;
+function place(g,c,L,D){const P=new THREE.Group();P.add(g);const w=c.wall,a=c.at;if(w==='back')P.position.set(a,0,0);else if(w==='left'){P.position.set(0,0,a);P.rotation.y=Math.PI/2}else if(w==='right'){P.position.set(L,0,a);P.rotation.y=-Math.PI/2}else{P.position.set(a,0,D);P.rotation.y=Math.PI}G.add(P);return P}
+function wpt(c,L,D,y){const w=c.wall,a=c.at;return w==='back'?[a,y,0.1]:w==='left'?[0.1,y,a]:w==='right'?[L-0.1,y,a]:[a,y,D-0.1]}
+function fpRect(c,xl,xr,d,L,D){const w=c.wall,a=c.at;if(w==='back')return[a+xl,a+xr,0,d];if(w==='front')return[a-xr,a-xl,D-d,D];if(w==='left')return[0,d,a-xr,a-xl];return[L-d,L,a+xl,a+xr]}
+function layoutOf(L,D,q=Q){q.lay=q.lay||{};const ly=q.lay,K=isK(q),bw=(+q.b.size||180)/100,bl=bLen(q)/100,bk=!!(q.b.bunk&&canBunk(q)),dw=(+q.d.w||(K?100:120))/100,W=+q.w.W||2.4,R={},items=[];let warn='';
+  const nsL=q.ns>0?0.55:0,nsR=q.ns>1?0.55:0,bxl=-(bw/2+0.05)-nsL,bxr=Math.max(bw/2+0.05+nsR,bk?bw/2+0.16:0);
+  const legacyB=(()=>{const lc=q.w.on&&(ly.w||{}).wall!=='back'?0.75:0.15;let x=Math.max(L*0.55,lc+nsL+bw/2+0.05);if(x+bw/2+nsR>L-0.05)x=L-0.05-nsR-bw/2;return x})();
+  const legacyD=Math.min(D-dw/2-0.2,Math.max(2.6,D-dw/2-0.4));
+  const LV=isL(q),v=q.lv||{},tvW=+((v.tv||{}).W)||3,bkW=+((v.bk||{}).W)||2.4,dnS=DNS[+((v.dn||{}).seats)||6],dnD=dnS[1]+1.2,dnW=dnS[0]+(+((v.dn||{}).seats)>4?1.2:0.4);
+  const defs={w:{wall:'left',at:0.3+W/2,xl:-W/2,xr:W/2,d:0.6,on:q.w.on&&!LV,n:'الدولاب',tall:1},
+    b:{wall:'back',at:legacyB,xl:bxl,xr:bxr,d:bl+0.1,on:!LV&&(q.b.on||q.ns>0),n:bk?'سرير الدورين':'السرير',tall:bk},
+    d:{wall:'right',at:legacyD,xl:-dw/2,xr:dw/2,d:K?(q.d.chair?1.15:0.62):(q.d.chair?1.0:0.47),on:q.d.on&&!LV,n:K?'المكتب':'التسريحة'},
+    k:{wall:q.w.on?'left':'right',at:q.w.on?0.3+W+0.55:Math.max(1,legacyD),xl:-0.4,xr:0.4,d:0.35,on:K&&!!(q.k&&q.k.shelf),n:'الرف',tall:1},
+    door:{wall:LV?'left':'front',at:LV?D-0.75:1.2,xl:-0.5,xr:0.5,d:0.9,on:!(ly.door&&ly.door.on===false),n:'باب الغرفة',door:1},
+    tv:{wall:'back',at:L*0.38,xl:-tvW/2,xr:tvW/2,d:0.42,on:LV&&!!(v.tv&&v.tv.on),n:'ديكور التلفزيون',tall:1},
+    bk:{wall:'left',at:D*0.4,xl:-bkW/2,xr:bkW/2,d:0.35,on:LV&&!!(v.bk&&v.bk.on),n:'المكتبة',tall:1},
+    dn:{wall:'right',at:D/2,xl:-dnW/2,xr:dnW/2,d:dnD+0.3,on:LV&&!!(v.dn&&v.dn.on),n:'طاولة الطعام والكراسي'},
+    so:{wall:'front',at:L*0.38,xl:-1.15,xr:1.15,d:0.95,on:LV&&v.sofa!==false,n:'الكنب (للتوضيح)'},
+    ac:{wall:'back',at:LV?Math.min(L-0.6,L*0.38+tvW/2+0.7):(L>3?L-0.7:L/2),xl:-0.45,xr:0.45,d:0.25,on:!!(ly.ac&&ly.ac.on),n:'المكيّف',ac:1},
+    win:{wall:'right',at:0.95,xl:-((ly.win&&ly.win.w)||1.2)/2,xr:((ly.win&&ly.win.w)||1.2)/2,d:0.1,on:!(ly.win&&ly.win.on===false),n:'الشباك',win:1}};
+  for(const k in defs){const df=defs[k],u=ly[k]||{},wall=u.wall||df.wall,len=wlenOf(wall,L,D),wd=df.xr-df.xl;let at=u.at!=null?+u.at:(wall===df.wall?df.at:len/2);
+    const lo=-df.xl,hi=len-df.xr;if(wd>len){warn=warn||df.n+' أطول من الجدار '+WALLS.find(x=>x[0]===wall)[1];at=len/2}else at=Math.min(Math.max(at,lo),hi);
+    if(k==='d'&&!df.on)df.on=false;
+    R[k]={wall,at,len,lo,hi,n:df.n,on:df.on,w:k==='win'?((u.w)||1.2):wd,hinge:u.hinge||'l'};
+    if(df.on)items.push({k,n:df.n,r:fpRect(R[k],df.xl,df.xr,df.d,L,D),tall:df.tall,door:df.door,win:df.win,ac:df.ac})}
+  const ov=(a,b)=>a[0]<b[1]-0.02&&b[0]<a[1]-0.02&&a[2]<b[3]-0.02&&b[2]<a[3]-0.02;
+  for(let i=0;i<items.length&&!warn;i++)for(let j=i+1;j<items.length;j++){const A=items[i],B=items[j];if((A.win||B.win||A.ac||B.ac)&&!(((A.win||A.ac)&&B.tall)||((B.win||B.ac)&&A.tall)))continue;if((A.win||A.ac)&&(B.win||B.ac))continue;if(A.door&&B.win||A.win&&B.door)continue;if(ov(A.r,B.r)){warn=(A.door||B.door)?`${A.door?B.n:A.n} يسكّر فتحة باب الغرفة`:(A.win||B.win)?`${(A.win||A.ac)?B.n:A.n} يغطي ${(A.win||B.win)?'الشباك':'المكيّف'}`:`${A.n} متداخل مع ${B.n}`;break}}
+  const out={warn,items};for(const k in R)if(R[k].on)out[k]=R[k];out.all=R;return out}
 function build(){
   if(G){S.remove(G);G.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material.map)o.material.map.dispose()})}
   G=new THREE.Group();S.add(G);doors=[];
   const L=Math.max(2.5,+Q.room.L||4.5),D=Math.max(2.5,+Q.room.W||4);
   TX.floor.repeat.set(L/1.6,D/1.6);const fl=new THREE.Mesh(new THREE.PlaneGeometry(L,D),floorM);fl.rotation.x=-Math.PI/2;fl.position.set(L/2,0,D/2);fl.receiveShadow=true;G.add(fl);
-  box(L,3,0.1,wallM,L/2,0,-0.05,G);box(0.1,3,D,wallM,-0.05,0,D/2,G);box(L,0.09,0.015,Mat(0xffffff,.4),L/2,0,0.008,G);box(0.015,0.09,D,Mat(0xffffff,.4),0.008,0,D/2,G);
+  box(L,3,0.1,wallM,L/2,0,-0.05,G);box(0.1,3,D,wallM,-0.05,0,D/2,G);{const gm=new THREE.MeshStandardMaterial({color:0xefe9e1,transparent:true,opacity:0.13,depthWrite:false});box(L,3,0.1,gm,L/2,0,D+0.05,G);box(0.1,3,D,gm,L+0.05,0,D/2,G)}box(L,0.09,0.015,Mat(0xffffff,.4),L/2,0,0.008,G);box(0.015,0.09,D,Mat(0xffffff,.4),0.008,0,D/2,G);
   const rug=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(2.4,L*.5),Math.min(2.2,D*.5)),new THREE.MeshStandardMaterial({color:0xe6ddd0,map:TX.fab,roughness:1}));rug.rotation.x=-Math.PI/2;rug.position.set(L*0.55,0.004,1.9);rug.receiveShadow=true;G.add(rug);lamp.position.set(L/2,2.6,D/2);
   G.add(tag(f2(L)+' م',L/2,0.05,D+0.15,.13));G.add(tag(f2(D)+' م',L+0.2,0.05,D/2,.13));
-  /* wardrobe on left wall */
-  let warn='';
-  if(Q.w.on){const W=+Q.w.W,H=+Q.w.H,dp=0.6,t=0.018,z0=0.3,n=+Q.w.nd||Math.max(2,Math.round(W/0.6)),secs=Math.ceil(n/2),dw=W/n,sw=(W-2*t)/secs;
-    if(z0+W>D)warn='الدولاب أطول من الجدار ('+f2(W)+' م والمتاح '+f2(D-z0)+' م)';
-    const wg=new THREE.Group();G.add(wg);
+  /* layout: every piece is built against its own wall */
+  let warn='';const LYC=layoutOf(L,D);LAYC=LYC;
+  const LV=isL(Q);
+  if(Q.w.on&&!LV){const W=+Q.w.W,H=+Q.w.H,dp=0.6,t=0.018,z0=-W/2,n=+Q.w.nd||Math.max(2,Math.round(W/0.6)),secs=Math.ceil(n/2),dw=W/n,sw=(W-2*t)/secs;
+    const wg=new THREE.Group();wg.rotation.y=-Math.PI/2;place(wg,LYC.w,L,D);
     box(dp,H,t,bodyM,dp/2,0,z0+t/2,wg);box(dp,H,t,bodyM,dp/2,0,z0+W-t/2,wg);box(dp,t,W,bodyM,dp/2,H-t,z0+W/2,wg);box(dp,t,W,bodyM,dp/2,0.08,z0+W/2,wg);box(0.02,0.08,W,bodyM,dp-0.05,0,z0+W/2,wg);box(0.006,H,W,inM,0.003,0,z0+W/2,wg);
     const WP=wplan(Q.w);if(WP.warn)warn=warn||WP.warn;
     for(let s=0;s<secs;s++){const zc=z0+t+sw*s+sw/2,b=WP.bays[s];if(s>0)box(dp-0.02,H-0.1-t,t,bodyM,dp/2-0.01,0.08+t,z0+t+sw*s,wg);
@@ -523,23 +648,57 @@ function build(){
       else box(0.018,H-0.12,dw-0.004,doorM,0.009,0,dz,piv);
       box(0.02,0.35,0.02,metal,0.03,H*0.45,left?dw-0.05:-(dw-0.05),piv);piv.userData.left=left;doors.push(piv)}
     G.add(tag(f2(W)+' م',dp+0.05,H+0.15,z0+W/2));G.add(tag(f2(H)+' م',dp+0.08,H/2,z0+W+0.15))}
-  /* bed */
-  const bw=(+Q.b.size||180)/100,nsw=0.5,leftClear=Q.w.on?0.75:0.15;
-  let bx=Math.max(L*0.55,leftClear+(Q.ns>0?nsw+0.05:0)+bw/2+0.05);
-  if(bx+bw/2+(Q.ns>1?nsw+0.05:0)>L-0.05){bx=L-0.05-(Q.ns>1?nsw+0.05:0)-bw/2;if(bx-bw/2-(Q.ns>0?nsw+0.05:0)<leftClear)warn=warn||'الغرفة ضيقة على السرير والكومودينو'}
-  if(Q.b.on){const head=Q.b.head==='up'?fabM:bodyM;box(bw+0.1,0.32,2.05,head,bx,0,1.1,G);box(bw,0.24,1.95,Mat(0xf7f4ef,.95),bx,0.32,1.12,G);box(bw-0.2,0.05,1.0,Mat(0x8c99ad,.95),bx,0.56,1.55,G);
-    const pc=bw>1.3?2:1;for(let i=0;i<pc;i++)box(Math.min(0.6,bw/pc-0.15),0.13,0.4,Mat(0xffffff,.95),bx+(pc===2?(i?1:-1)*bw/4:0),0.56,0.35,G);
-    if(Q.b.head==='up'){const k=Math.max(3,Math.round((bw+0.1)/0.33)),pw=(bw+0.1)/k;for(let i=0;i<k;i++)box(pw-0.01,1.1,0.1,fabM,bx-(bw+0.1)/2+pw*i+pw/2,0,0.06,G)}else box(bw+0.1,1.1,0.05,bodyM,bx,0,0.04,G)}
-  for(let i=0;i<Q.ns;i++){const x=i===0?bx-bw/2-0.05-nsw/2:bx+bw/2+0.05+nsw/2;box(nsw,0.5,0.42,bodyM,x,0,0.25,G);box(0.12,0.02,0.02,metal,x,0.37,0.47,G);box(0.12,0.02,0.02,metal,x,0.12,0.47,G);const sh=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.14,0.2,20),new THREE.MeshStandardMaterial({color:0xf3e6d0,emissive:0xf3d6a6,emissiveIntensity:.5}));sh.position.set(x,0.78,0.22);G.add(sh);box(0.03,0.18,0.03,metal,x,0.5,0.22,G)}
+  /* bed + nightstands */
+  const bw=(+Q.b.size||180)/100,nsw=0.5,bx=0,BG=new THREE.Group();
+  if(Q.b.on&&!LV){const head=Q.b.head==='up'?fabM:bodyM,bl=bLen(Q)/100;box(bw+0.1,0.32,bl+0.05,head,bx,0,0.1+bl/2,BG);box(bw,0.24,bl-0.05,Mat(0xf7f4ef,.95),bx,0.32,0.12+bl/2,BG);box(bw-0.2,0.05,bl/2,Mat(0x8c99ad,.95),bx,0.56,0.1+bl*0.775,BG);
+    if(Q.b.bunk&&canBunk(Q)){const y2=1.45,z0=0.1,z1=0.1+bl+0.05;[[-1,z0],[1,z0],[-1,z1],[1,z1]].forEach(([sx,z])=>box(0.07,y2+0.55,0.07,bodyM,bx+sx*(bw/2+0.08),0,z,BG));
+      box(bw+0.1,0.2,bl+0.05,bodyM,bx,y2,0.1+bl/2,BG);box(bw,0.18,bl-0.05,Mat(0xf7f4ef,.95),bx,y2+0.2,0.12+bl/2,BG);box(bw-0.2,0.05,bl/2,Mat(0x8c99ad,.95),bx,y2+0.38,0.1+bl*0.775,BG);box(Math.min(0.6,bw-0.15),0.12,0.36,Mat(0xffffff,.95),bx,y2+0.38,0.33,BG);
+      box(0.03,0.3,bl*0.6,bodyM,bx+bw/2+0.06,y2+0.25,0.1+bl*0.3,BG);box(0.03,0.3,0.03,bodyM,bx-bw/2-0.06,y2+0.25,0.1+bl/2,BG);box(0.03,0.3,bl+0.05,bodyM,bx-bw/2-0.06,y2+0.25,0.1+bl/2,BG);
+      const lz=0.1+bl-0.25;box(0.04,y2+0.5,0.04,bodyM,bx+bw/2+0.12,0,lz-0.2,BG);box(0.04,y2+0.5,0.04,bodyM,bx+bw/2+0.12,0,lz+0.2,BG);for(let k=1;k<=4;k++)box(0.04,0.03,0.4,bodyM,bx+bw/2+0.12,k*y2/5+0.1,lz,BG)}
+    const pc=bw>1.3?2:1;for(let i=0;i<pc;i++)box(Math.min(0.6,bw/pc-0.15),0.13,0.4,Mat(0xffffff,.95),bx+(pc===2?(i?1:-1)*bw/4:0),0.56,0.35,BG);
+    if(Q.b.head==='up'){const k=Math.max(3,Math.round((bw+0.1)/0.33)),pw=(bw+0.1)/k;for(let i=0;i<k;i++)box(pw-0.01,1.1,0.1,fabM,bx-(bw+0.1)/2+pw*i+pw/2,0,0.06,BG)}else box(bw+0.1,1.1,0.05,bodyM,bx,0,0.04,BG)}
+  for(let i=0;i<(LV?0:Q.ns);i++){const x=i===0?bx-bw/2-0.05-nsw/2:bx+bw/2+0.05+nsw/2;box(nsw,0.5,0.42,bodyM,x,0,0.25,BG);box(0.12,0.02,0.02,metal,x,0.37,0.47,BG);box(0.12,0.02,0.02,metal,x,0.12,0.47,BG);const sh=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.14,0.2,20),new THREE.MeshStandardMaterial({color:0xf3e6d0,emissive:0xf3d6a6,emissiveIntensity:.5}));sh.position.set(x,0.78,0.22);BG.add(sh);box(0.03,0.18,0.03,metal,x,0.5,0.22,BG)}
+  if(LYC.b)place(BG,LYC.b,L,D);
   /* dresser on right side, facing room */
-  if(Q.d.on){const dw=(+Q.d.w||120)/100,z=Math.min(D-dw/2-0.2,Math.max(2.6,D-dw/2-0.4)),x=L-0.25;box(0.45,0.78,dw,bodyM,x,0,z,G);for(let i=0;i<3;i++)box(0.02,0.02,0.14,metal,x-0.235,0.26*i+0.13,z,G);box(0.03,0.85,Math.min(0.75,dw-0.3),Mat(0xdfe8ee,.03,1),x+0.18,0.8,z,G);
-    if(Q.d.chair)box(0.4,0.45,0.4,fabM,x-0.55,0,z,G)}
+  const DG=new THREE.Group(),KG2=new THREE.Group();DG.rotation.y=Math.PI/2;KG2.rotation.y=Math.PI/2;
+  if(Q.d.on&&isK(Q)&&!LV){const dw=(+Q.d.w||100)/100,z=0,x=-0.3;box(0.6,0.03,dw,bodyM,x,0.72,z,DG);box(0.58,0.72,0.02,bodyM,x,0,z-dw/2+0.01,DG);box(0.5,0.6,0.4,bodyM,x+0.04,0.1,z+dw/2-0.21,DG);box(0.02,0.02,0.12,metal,x-0.235,0.55,z+dw/2-0.21,DG);box(0.02,0.02,0.12,metal,x-0.235,0.3,z+dw/2-0.21,DG);box(0.3,0.02,dw,bodyM,x+0.15,1.25,z,DG);
+    if(Q.d.chair){box(0.42,0.46,0.42,fabM,x-0.6,0,z,DG);box(0.05,0.4,0.4,fabM,x-0.83,0.46,z,DG)}}
+  if(isK(Q)&&Q.k&&Q.k.shelf){const x=-0.18,z=0;box(0.35,1.8,0.02,bodyM,x,0,z-0.39,KG2);box(0.35,1.8,0.02,bodyM,x,0,z+0.39,KG2);for(let k=0;k<6;k++)box(0.35,0.02,0.78,bodyM,x,0.05+k*0.345,z,KG2);box(0.01,1.8,0.8,bodyM,x+0.17,0,z,KG2);
+    const TOY=[0xd98b7a,0x7aa6c2,0xe6c36a,0x8bb37a];for(let k=1;k<5;k++)for(let j=0;j<3;j++)box(0.2,0.14+((k+j)%3)*0.04,0.12,Mat(TOY[(k+j)%4],.8),x,0.07+k*0.345,z-0.25+j*0.25,KG2)}
+  if(Q.d.on&&!isK(Q)&&!LV){const dw=(+Q.d.w||120)/100,z=0,x=-0.25;box(0.45,0.78,dw,bodyM,x,0,z,DG);for(let i=0;i<3;i++)box(0.02,0.02,0.14,metal,x-0.235,0.26*i+0.13,z,DG);box(0.03,0.85,Math.min(0.75,dw-0.3),Mat(0xdfe8ee,.03,1),x+0.18,0.8,z,DG);
+    if(Q.d.chair)box(0.4,0.45,0.4,fabM,x-0.55,0,z,DG)}
+  if(LYC.d)place(DG,LYC.d,L,D);if(isK(Q)&&Q.k&&Q.k.shelf)place(KG2,LYC.k,L,D);
+  /* living room */
+  if(LV){const v=Q.lv;
+    if(LYC.tv){const t=v.tv,W=+t.W||3,H=+t.H||2.6,TG=new THREE.Group(),sz=TVS[t.size||65]||TVS[65],tvY=1.05;box(W,H,0.03,doorM,0,0,0.015,TG);
+      const cw=Math.min(W-0.1,Math.max(sz[0]+0.4,W*0.7));box(cw,0.38,0.4,bodyM,0,0.3,0.23,TG);box(cw-0.04,0.01,0.002,Mat(0x2a211b,.6),0,0.49,0.431,TG);
+      box(sz[0],sz[1],0.04,Mat(0x111214,.25,.2),0,tvY,0.06,TG);box(sz[0]-0.03,sz[1]-0.03,0.002,Mat(0x1d2430,.08,.4),0,tvY+0.015,0.081,TG);
+      if(t.led)box(sz[0]+0.1,sz[1]+0.1,0.005,ledM,0,tvY-0.05,0.035,TG);
+      if(t.side){const sw=Math.min(0.6,(W-sz[0])/2-0.25);if(sw>0.2)[-1,1].forEach(sx=>{const x=sx*(sz[0]/2+0.25+sw/2);for(let k=0;k<4;k++)box(sw,0.025,0.25,bodyM,x,tvY-0.2+k*0.45,0.155,TG);box(0.15,0.2,0.12,Mat(0xc9b79c,.7),x-sw*0.2,tvY-0.175,0.12,TG);box(0.08,0.25,0.08,Mat(0x6f7a5a,.7),x+sw*0.25,tvY+0.27,0.1,TG)})}
+      place(TG,LYC.tv,L,D)}
+    if(LYC.bk){const b=v.bk,W=+b.W||2.4,H=+b.H||2.6,KG=new THREE.Group(),cols=Math.max(1,Math.round(W/0.8)),rows=Math.max(2,Math.round(H/0.35)),cw=W/cols,BC=[0x7d4e3a,0x3f5277,0xc9b79c,0x6f7a5a,0xb98a84,0x2c2d2f,0xe6ddd0];
+      box(W,H,0.01,bodyM,0,0,0.005,KG);for(let i=0;i<=cols;i++)box(0.02,H,0.35,bodyM,-W/2+i*cw,0,0.175,KG);for(let j=0;j<=rows;j++)box(W,0.02,0.35,bodyM,0,j*(H-0.02)/rows,0.175,KG);
+      let sd=7;const rnd=()=>{sd=(sd*9301+49297)%233280;return sd/233280};for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){if(rnd()<0.25)continue;let x=-W/2+i*cw+0.04;const y0=j*(H-0.02)/rows+0.02,mh=(H-0.02)/rows-0.05;while(x<-W/2+(i+1)*cw-0.1){const bw=0.025+rnd()*0.03,bh=mh*(0.6+rnd()*0.35);box(bw,bh,0.22,Mat(BC[Math.floor(rnd()*BC.length)],.8),x+bw/2,y0,0.14,KG);x+=bw+0.004;if(rnd()<0.08)x+=0.12}}
+      place(KG,LYC.bk,L,D)}
+    if(LYC.dn){const n=+v.dn.seats||6,[tw,td]=DNS[n],NG=new THREE.Group(),z0=0.6+td/2+0.3;box(tw,0.04,td,bodyM,0,0.72,z0,NG);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>box(0.06,0.72,0.06,bodyM,a*(tw/2-0.08),0,z0+b*(td/2-0.08),NG));
+      const chair=(x,z,rot)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;box(0.44,0.05,0.44,fabM,0,0.44,0,g);box(0.44,0.5,0.05,fabM,0,0.49,-0.2,g);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>box(0.035,0.44,0.035,metal,a*0.19,0,b*0.19,g));NG.add(g)};
+      const ends=n>4?1:0,side=(n-2*ends)/2;for(let i=0;i<side;i++){const x=-tw/2+tw*(i+0.5)/side;chair(x,z0-td/2-0.18,0);chair(x,z0+td/2+0.18,Math.PI)}if(ends){chair(-tw/2-0.22,z0,Math.PI/2);chair(tw/2+0.22,z0,-Math.PI/2)}
+      const lp=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.28,0.18,24),new THREE.MeshStandardMaterial({color:0xf3e6d0,emissive:0xf3d6a6,emissiveIntensity:.4}));lp.position.set(0,2.05,z0);NG.add(lp);box(0.01,0.6,0.01,metal,0,2.15,z0,NG);place(NG,LYC.dn,L,D)}
+    if(LYC.so){const SG=new THREE.Group();box(2.3,0.42,0.9,fabM,0,0,0.45,SG);box(2.3,0.45,0.22,fabM,0,0.42,0.11,SG);box(0.2,0.25,0.9,fabM,-1.05,0.42,0.45,SG);box(0.2,0.25,0.9,fabM,1.05,0.42,0.45,SG);for(let i=0;i<3;i++)box(0.62,0.12,0.6,fabM,-0.66+i*0.66,0.42,0.52,SG);box(1.1,0.4,0.6,Mat(0x8a6a4f,.5),0,0,1.55,SG);place(SG,LYC.so,L,D)}}
+  /* split AC (any room) */
+  if(LYC.ac){const AG=new THREE.Group(),am=Mat(0xf7f7f5,.35);box(0.9,0.3,0.22,am,0,2.25,0.11,AG);box(0.86,0.02,0.01,Mat(0xcfd2d4,.4),0,2.28,0.222,AG);box(0.06,0.015,0.005,Mat(0x5fb4e0,.3),0.33,2.47,0.222,AG);place(AG,LYC.ac,L,D);G.add(tag('مكيّف سبليت',...wpt(LYC.ac,L,D,2.7)))}
+  /* room door + window */
+  if(LYC.door){const c=LYC.door,DRG=new THREE.Group(),fm=Mat(0xf2ede6,.5),lm=Mat(0x9a7656,.55);box(0.05,2.15,0.12,fm,-0.475,0,0,DRG);box(0.05,2.15,0.12,fm,0.475,0,0,DRG);box(1.0,0.05,0.12,fm,0,2.1,0,DRG);
+    const r=c.hinge==='r'?1:-1,pv=new THREE.Group();pv.position.set(r*0.45,0,0.04);pv.rotation.y=r*0.55;DRG.add(pv);box(0.9,2.08,0.04,lm,-r*0.45,0.01,0,pv);box(0.12,0.02,0.04,metal,-r*0.82,1.0,0.04,pv);place(DRG,c,L,D);G.add(tag('باب الغرفة',...wpt(c,L,D,2.35)))}
+  if(LYC.win){const c=LYC.win,ww=c.w,WG=new THREE.Group(),fm=Mat(0xf4f2ee,.4),y0=1.0,h=1.2;box(ww,0.06,0.1,fm,0,y0,0,WG);box(ww,0.06,0.1,fm,0,y0+h-0.06,0,WG);box(0.06,h,0.1,fm,-ww/2+0.03,y0,0,WG);box(0.06,h,0.1,fm,ww/2-0.03,y0,0,WG);box(0.04,h,0.1,fm,0,y0,0,WG);
+    box(ww-0.12,h-0.12,0.01,glassM,0,y0+0.06,0,WG);box(ww+0.1,0.03,0.2,fm,0,y0-0.03,0.05,WG);box(ww*0.32,h+0.3,0.03,fabM,-ww/2-0.05,y0-0.1,0.1,WG);box(ww*0.32,h+0.3,0.03,fabM,ww/2+0.05,y0-0.1,0.1,WG);place(WG,c,L,D);G.add(tag('الشباك',...wpt(c,L,D,y0+h+0.2)))}
+  warn=warn||LYC.warn;
   $('#warn').hidden=!warn;$('#warn').textContent=warn;
   setOrbitBase();
 }
 function setDoors(o){doorTgt=o?1:0;$('#vOpen').textContent=o?'سكّر الدولاب':'افتح الدولاب'}
 let az=0.75,el=0.42,rad=6,tgt=new THREE.Vector3(),anim=null,base=null;
-function setOrbitBase(){const L=+Q.room.L||4.5,D=+Q.room.W||4;base={A:[0.75,0.42,Math.max(L,D)*1.35+0.8,[L/2-0.2,1,D/2-0.1]],W:[1.45,0.15,3.4,[0.4,1.2,0.3+(+Q.w.W||2.4)/2]],T:[0.6,1.35,Math.max(L,D)*1.6,[L/2,0,D/2]]};if(!tgt.lengthSq()){[az,el,rad]=base.A;tgt.set(...base.A[3])}sun.target.position.set(L/2,0,D/2)}
+function setOrbitBase(){const L=+Q.room.L||4.5,D=+Q.room.W||4;base={A:[0.75,0.42,Math.max(L,D)*1.35+0.8,[L/2-0.2,1,D/2-0.1]],W:(()=>{const c=LAYC&&(LAYC.w||LAYC.tv);if(!c)return[1.45,0.15,3.4,[0.4,1.2,0.3+(+Q.w.W||2.4)/2]];const p=wpt(c,L,D,1.2),az={back:0,left:Math.PI/2,right:-Math.PI/2,front:Math.PI}[c.wall];return[az,0.15,3.4,[p[0]+Math.sin(az)*0.3,1.2,p[2]+Math.cos(az)*0.3]]})(),T:[0.6,1.35,Math.max(L,D)*1.6,[L/2,0,D/2]]};if(!tgt.lengthSq()){[az,el,rad]=base.A;tgt.set(...base.A[3])}sun.target.position.set(L/2,0,D/2)}
 function goCam(k){const v=base[k];if(matchMedia('(prefers-reduced-motion:reduce)').matches){[az,el,rad]=v;tgt.set(...v[3]);return}anim={from:[az,el,rad,tgt.clone()],to:v,t:0}}
 $$('[data-cam]').forEach(b=>b.onclick=()=>goCam(b.dataset.cam));
 $('#vOpen').onclick=()=>setDoors(!doorTgt);
@@ -550,7 +709,7 @@ for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,()=>drag=nul
 cv.addEventListener('wheel',e=>{rad=Math.max(2,Math.min(14,rad+e.deltaY*0.004));e.preventDefault()},{passive:false});
 const ro=new ResizeObserver(()=>{const w=fig.clientWidth,h=fig.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});ro.observe(fig);
 const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;let last=performance.now();
-function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;
+function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;if(CAP){requestAnimationFrame(loop);return}
   if(anim){anim.t=Math.min(1,anim.t+dt/1.1);const k=ease(anim.t),[a0,e0,r0,t0]=anim.from,[a1,e1,r1,t1]=anim.to;az=a0+(a1-a0)*k;el=e0+(e1-e0)*k;rad=r0+(r1-r0)*k;tgt.lerpVectors(t0,new THREE.Vector3(...t1),k);if(anim.t>=1)anim=null}
   doorT+=(doorTgt-doorT)*Math.min(1,dt*5);doors.forEach(p=>p.rotation.y=(p.userData.left?1:-1)*doorT*1.45);
   cam.position.set(tgt.x+rad*Math.cos(el)*Math.sin(az),tgt.y+rad*Math.sin(el),tgt.z+rad*Math.cos(el)*Math.cos(az));cam.lookAt(tgt);
@@ -563,41 +722,78 @@ const syncW=()=>{Q.w.W=Math.round((+Q.w.nd||4)*(+Q.w.dw||60))/100;$('#wW').value
 seg($('#wNd'),[2,4,6,8].map(v=>[v,v+' أبواب']),()=>Q.w.nd,v=>{Q.w.nd=+v;syncW()});
 seg($('#wDw'),[40,50,60].map(v=>[v,v+' سم']),()=>Q.w.dw,v=>{Q.w.dw=+v;syncW()});
 seg($('#fin'),Object.entries(FIN),()=>Q.w.fin,v=>Q.w.fin=v);
-seg($('#bSize'),SIZES.map(s=>[s,s+' × 200']),()=>Q.b.size,v=>Q.b.size=v);
+let segK=null;function kindSegs(){const K=isK(Q);if(segK===K)return;segK=K;
+  seg($('#bSize'),(K?KSIZES:SIZES).map(s=>[s,s+' × '+(K&&s==='90'?190:200)]),()=>Q.b.size,v=>Q.b.size=v);
+  seg($('#dW'),(K?KDWS:DWS).map(s=>[s,s+' سم']),()=>Q.d.w,v=>Q.d.w=v)}
+function setKind(k){if(k===Q.kind)return;const was=Q.kind;Q.kind=k;const w=Q.w;if(k==='l'){Q.room.L=Math.max(+Q.room.L||0,6);Q.room.W=Math.max(+Q.room.W||0,4.5);$('#rL').value=Q.room.L;$('#rW').value=Q.room.W;Q.lay={};return}if(was==='l'){Q.room.L=4.5;Q.room.W=4;$('#rL').value=4.5;$('#rW').value=4;Q.lay={}}if(k==='k'){if(!KSIZES.includes(Q.b.size))Q.b.size='100';if(!KDWS.includes(Q.d.w))Q.d.w='100';w.H=2.2;w.nd=2;w.dw=50;Q.ns=1;Q.k={shelf:true}}else{if(!SIZES.includes(Q.b.size))Q.b.size='180';if(!DWS.includes(Q.d.w))Q.d.w='120';w.H=2.6;w.nd=4;w.dw=60;Q.ns=2;Q.b.bunk=false;Q.kg='';Q.k={shelf:false}}syncW();$('#wH').value=w.H;$('#kShelf').checked=!!Q.k.shelf}
+function setKg(g){Q.kg=g;const c=KG[g];if(!c)return;const ix=n=>{const i=CAT.findIndex(x=>x[0]===n);return i<0?0:i};Q.w.door=ix(c.door);Q.w.body=ix(c.body);Q.b.fab=c.fab}
+seg($('#rKind'),[['m','غرفة نوم ماستر'],['k','غرفة نوم أطفال'],['l','صالة']],()=>Q.kind||'m',setKind);
+seg($('#tvSz'),['55','65','75'].map(v=>[v,v+' بوصة']),()=>Q.lv.tv.size,v=>Q.lv.tv.size=v);
+seg($('#tvFin'),Object.entries(FIN),()=>Q.lv.tv.fin,v=>Q.lv.tv.fin=v);
+seg($('#dnSeats'),[['4','4 كراسي'],['6','6 كراسي'],['8','8 كراسي']],()=>Q.lv.dn.seats,v=>Q.lv.dn.seats=v);
+seg($('#rKg'),[['g','بنات'],['b','أولاد']],()=>Q.kg,setKg);
+kindSegs();
 seg($('#bHead'),[['up','منجّد'],['wood','خشب']],()=>Q.b.head,v=>Q.b.head=v);
-seg($('#dW'),DWS.map(s=>[s,s+' سم']),()=>Q.d.w,v=>Q.d.w=v);
 seg($('#cType'),[['ind','فرد'],['co','شركة / مؤسسة']],()=>Q.cust.type||'ind',v=>Q.cust.type=v);
+seg($('#pMeth'),Object.entries(PM),()=>(Q.pay&&Q.pay.method)||'',v=>{Q.pay.method=Q.pay.method===v?'':v});
 seg($('#pTerms'),['50','30','100','tabby','tamara','x'].map(k=>[k,TL[k]]),()=>(Q.pay&&Q.pay.terms)||'50',v=>{const was=isBN(Q);Q.pay.terms=v;if(was&&!isBN(Q)){Q.pay.bnpl=false;Q.pay.paid=0;$('#pPaid').value=0}});
 seg($('#ns'),[['0','بدون'],['1','واحد'],['2','اثنين']],()=>Q.ns,v=>Q.ns=+v);
-sw($('#swD'),CAT,()=>Q.w.door,i=>Q.w.door=i,$('#dN'));sw($('#swB'),CAT,()=>Q.w.body,i=>Q.w.body=i,$('#bN'));sw($('#swF'),FAB,()=>Q.b.fab,i=>Q.b.fab=i,$('#fN'));
-const binds=[['coName','cust.coName'],['coCr','cust.cr'],['coVat','cust.vat'],['coAddr','cust.addr'],['pCustom','pay.custom'],['pPaid','pay.paid',1],['days','days'],['cName','cust.name'],['cPhone','cust.phone'],['cArea','cust.area'],['cNote','cust.note'],['cSpec','cust.spec'],['rL','room.L',1],['rW','room.W',1],['wW','w.W',1],['wH','w.H',1],['xDel','x.del',1],['xDis','x.dis',1]];
+sw($('#swD'),CAT,()=>Q.w.door,i=>Q.w.door=i,$('#dN'));sw($('#swB'),CAT,()=>Q.w.body,i=>Q.w.body=i,$('#bN'));sw($('#swF'),FAB,()=>Q.b.fab,i=>Q.b.fab=i,$('#fN'));sw($('#swLA'),CAT,()=>Q.w.door,i=>Q.w.door=i,$('#laN'));sw($('#swLB'),CAT,()=>Q.w.body,i=>Q.w.body=i,$('#lbN'));sw($('#swLF'),FAB,()=>Q.b.fab,i=>Q.b.fab=i,$('#lfN'));
+const binds=[['coName','cust.coName'],['coCr','cust.cr'],['coVat','cust.vat'],['coAddr','cust.addr'],['pCustom','pay.custom'],['pPaid','pay.paid',1],['pLink','pay.link'],['days','days'],['cName','cust.name'],['cPhone','cust.phone'],['cArea','cust.area'],['cNote','cust.note'],['cSpec','cust.spec'],['rL','room.L',1],['rW','room.W',1],['wW','w.W',1],['wH','w.H',1],['tvW','lv.tv.W',1],['tvH','lv.tv.H',1],['bkW','lv.bk.W',1],['bkH','lv.bk.H',1],['xDel','x.del',1],['xDis','x.dis',1]];
 const getP=(p)=>p.split('.').reduce((o,k)=>o==null?'':o[k],Q)??'',setP=(p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((o,x)=>o[x],Q)[l]=v};
 let bt=null;
 binds.forEach(([id,p,num])=>$('#'+id).addEventListener('input',e=>{let v=e.target.value;if(num){v=parseFloat(v);if(!isFinite(v))return}setP(p,v);clearTimeout(bt);bt=setTimeout(refresh,num?250:0)}));
-[['wOn','w.on'],['bOn','b.on'],['dOn','d.on'],['wGlass','w.glass'],['wLed','w.led'],['chair','d.chair']].forEach(([id,p])=>$('#'+id).addEventListener('change',e=>{setP(p,e.target.checked);refresh()}));
-function fill(){if(!Q.w.nd||!Q.w.dw){const W=+Q.w.W||2.4,nd=[2,4,6,8].reduce((a,b)=>Math.abs(b-W/0.55)<Math.abs(a-W/0.55)?b:a,4);Q.w.nd=nd;Q.w.dw=[40,50,60].reduce((a,b)=>Math.abs(b-W*100/nd)<Math.abs(a-W*100/nd)?b:a,60)}Q.w.W=Math.round(Q.w.nd*Q.w.dw)/100;binds.forEach(([id,p])=>$('#'+id).value=getP(p));$('#xCode').value=Q.x.cp?Q.x.cp.code:'';$('#cSpecOk').checked=!!Q.cust.specOk;[['wOn','w.on'],['bOn','b.on'],['dOn','d.on'],['wGlass','w.glass'],['wLed','w.led'],['chair','d.chair']].forEach(([id,p])=>$('#'+id).checked=!!getP(p))}
+[['wOn','w.on'],['bOn','b.on'],['dOn','d.on'],['wGlass','w.glass'],['wLed','w.led'],['chair','d.chair'],['bBunk','b.bunk'],['kShelf','k.shelf'],['tvOn','lv.tv.on'],['tvLed','lv.tv.led'],['tvSide','lv.tv.side'],['bkOn','lv.bk.on'],['dnOn','lv.dn.on'],['sofaOn','lv.sofa']].forEach(([id,p])=>$('#'+id).addEventListener('change',e=>{setP(p,e.target.checked);refresh()}));
+function fill(){if(!Q.w.nd||!Q.w.dw){const W=+Q.w.W||2.4,nd=[2,4,6,8].reduce((a,b)=>Math.abs(b-W/0.55)<Math.abs(a-W/0.55)?b:a,4);Q.w.nd=nd;Q.w.dw=[40,50,60].reduce((a,b)=>Math.abs(b-W*100/nd)<Math.abs(a-W*100/nd)?b:a,60)}Q.w.W=Math.round(Q.w.nd*Q.w.dw)/100;binds.forEach(([id,p])=>$('#'+id).value=getP(p));$('#xCode').value=Q.x.cp?Q.x.cp.code:'';$('#cSpecOk').checked=!!Q.cust.specOk;Q.k=Q.k||{shelf:false};Q.kind=Q.kind||'m';{const d=blank().lv;Q.lv=Q.lv||d;for(const k of['tv','bk','dn'])Q.lv[k]={...d[k],...(Q.lv[k]||{})};if(Q.lv.sofa==null)Q.lv.sofa=true}binds.forEach(([id,p])=>$('#'+id).value=getP(p));[['wOn','w.on'],['bOn','b.on'],['dOn','d.on'],['wGlass','w.glass'],['wLed','w.led'],['chair','d.chair'],['bBunk','b.bunk'],['kShelf','k.shelf'],['tvOn','lv.tv.on'],['tvLed','lv.tv.led'],['tvSide','lv.tv.side'],['bkOn','lv.bk.on'],['dnOn','lv.dn.on'],['sofaOn','lv.sofa']].forEach(([id,p])=>$('#'+id).checked=!!getP(p))}
+function loadRoom(i){const r=Q.rooms[i];if(!r)return;const b0=blank();ROOMF.forEach(k=>Q[k]=structuredClone(r[k]!=null?r[k]:b0[k]));Q.ri=i;segK=null;fill();refresh();window.scrollTo({top:0,behavior:'smooth'})}
+function addRoom(kind){if(!Array.isArray(Q.rooms)||!Q.rooms.length)Q.rooms=[snapRoom(Q)];else Q.rooms[Q.ri]=snapRoom(Q);const b0=blank();const r=snapRoom(b0);Q.rooms.push(r);const i=Q.rooms.length-1;ROOMF.forEach(k=>Q[k]=structuredClone(r[k]));Q.ri=i;Q.kind='m';
+  if(kind==='kg'||kind==='kb'){setKind('k');setKg(kind==='kg'?'g':'b')}else if(kind==='l'||kind==='dn'){setKind('l');if(kind==='dn'){Q.lv.tv.on=false;Q.lv.bk.on=false;Q.lv.sofa=false;Q.room={L:4,W:3.5}}}
+  Q.rooms[i]=snapRoom(Q);segK=null;fill();refresh();window.scrollTo({top:0,behavior:'smooth'})}
+function delRoom(i){if(!isPk(Q))return;syncRooms();Q.rooms.splice(i,1);const ni=Math.min(i,Q.rooms.length-1);if(Q.rooms.length===1){loadRoom(0);Q.rooms=[];Q.ri=0;refresh();return}loadRoom(ni)}
+function renderRooms(){const pk=isPk(Q);syncRooms();const rs=pk?Q.rooms:[snapRoom(Q)];const b0=blank();
+  $('#rTabs').innerHTML=rs.map((r,i)=>{const q={...b0,...r,cust:Q.cust,pay:Q.pay,x:Q.x},sub=lines(i===(Q.ri||0)?Q:q,SELL).reduce((a,l)=>a+l[2],0);return`<div class="rtab${i===(Q.ri||0)?' on':''}"><button type="button" data-ri="${i}">${esc(pk?rTitle(Q,i):roomName(Q))}<small>${f0(sub)} ريال</small></button>${pk?`<button type="button" class="x" data-del="${i}" aria-label="احذف ${esc(rTitle(Q,i))}">×</button>`:''}</div>`}).join('');
+  $('#rmN').textContent=pk?`باكج ${rs.length} غرف · اضغط على الغرفة عشان تعدّل تصميمها. الإجمالي والخصم والدفع والفاتورة للباكج كامل.`:'عرض لغرفة وحدة. للباكج أضف غرفة ثانية، وكل غرفة لها تصميمها وتنحسب كلها في فاتورة وحدة.'}
+let delArm=-1;
+$('#rTabs').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){const i=+d.dataset.del;if(delArm!==i){delArm=i;d.textContent='احذف؟';setTimeout(()=>{if(delArm===i){delArm=-1;renderRooms()}},4000);return}delArm=-1;delRoom(i);return}const b=e.target.closest('[data-ri]');if(!b)return;const i=+b.dataset.ri;if(!isPk(Q)||i===Q.ri)return;syncRooms();loadRoom(i)});
+$('#rAdd').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)addRoom(b.dataset.add)});
+function renderLay(){const c=LAYC;if(!c)return;const box=$('#lay'),act=document.activeElement;if(act&&act.type==='range'&&box.contains(act)){box.querySelectorAll('.lyr').forEach(r=>{const x=c.all[r.dataset.k];if(x){const v=r.querySelector('.rv');if(v)v.textContent=rvTxt(x)}});return}
+  const ord=['w','b','d','k','tv','bk','dn','so','door','win','ac'];box.innerHTML=ord.filter(k=>c.all[k]&&(c.all[k].on||k==='door'||k==='win'||k==='ac')).map(k=>{const x=c.all[k],u=(Q.lay||{})[k]||{},opt=k==='door'||k==='win'||k==='ac',on=x.on;
+    return`<div class="lyr${on?'':' off'}" data-k="${k}"><div class="hd"><b>${x.n}</b>${opt?`<label class="chk" style="margin:0"><input type="checkbox" data-on ${on?'checked':''}> موجود</label>`:''}</div>`+(on?`<div class="seg" data-wall>${WALLS.map(([w,t])=>`<button type="button" data-w="${w}" class="${x.wall===w?'on':''}">${t}</button>`).join('')}</div>`+
+      (k==='door'?`<div class="seg" data-hinge style="margin-top:6px">${[['l','يفتح من اليسار'],['r','يفتح من اليمين']].map(([v,t])=>`<button type="button" data-h="${v}" class="${x.hinge===v?'on':''}">${t}</button>`).join('')}</div>`:'')+
+      (k==='win'?`<div class="seg" data-ww style="margin-top:6px">${[0.8,1.2,1.6,2].map(v=>`<button type="button" data-v="${v}" class="${Math.abs(x.w-v)<.01?'on':''}">${v} م</button>`).join('')}</div>`:'')+
+      (x.hi>x.lo?`<input type="range" dir="ltr" min="${x.lo.toFixed(2)}" max="${x.hi.toFixed(2)}" step="0.05" value="${x.at.toFixed(2)}" aria-label="مكان ${x.n} على الجدار"><div class="rv">${rvTxt(x)}</div>`:`<div class="rv">${rvTxt(x)}</div>`):'')+`</div>`}).join('')}
+function rvTxt(x){return`يبعد ${f2(Math.max(0,x.at-x.lo))} م عن ${x.wall==='back'||x.wall==='front'?'الجدار اليسار':'الجدار الخلفي'} · طول الجدار ${f2(x.len)} م`}
+function layU(k){Q.lay=Q.lay||{};return Q.lay[k]=Q.lay[k]||{}}
+let lt2=null;
+$('#lay').addEventListener('click',e=>{const r=e.target.closest('.lyr');if(!r)return;const k=r.dataset.k,u=layU(k),b=e.target.closest('button');if(!b)return;
+  if(b.dataset.w){if(u.wall!==b.dataset.w){u.wall=b.dataset.w;u.at=null}}else if(b.dataset.h)u.hinge=b.dataset.h;else if(b.dataset.v)u.w=+b.dataset.v;else return;refresh()});
+$('#lay').addEventListener('change',e=>{if(!e.target.matches('[data-on]'))return;const k=e.target.closest('.lyr').dataset.k;layU(k).on=e.target.checked;refresh()});
+$('#lay').addEventListener('input',e=>{if(e.target.type!=='range')return;const k=e.target.closest('.lyr').dataset.k;layU(k).at=+e.target.value;clearTimeout(lt2);lt2=setTimeout(refresh,40)});
+$('#lay').addEventListener('change',e=>{if(e.target.type==='range')renderLay()});
+$('#layReset').onclick=()=>{Q.lay={};refresh()};
 function refresh(){
+  kindSegs();{const K=isK(Q);if(!canBunk(Q))Q.b.bunk=false;$('#kgBox').hidden=!K;$('#kgN').textContent=K&&KG[Q.kg]?KG[Q.kg].tip:'';$('#bunkBox').hidden=!canBunk(Q);$('#bBunk').checked=!!Q.b.bunk;$('#sK').hidden=!K;const LV=isL(Q);['#sW','#sB','#sD','#sNS'].forEach(x=>$(x).hidden=LV);['#sTV','#sBK','#sDN'].forEach(x=>$(x).hidden=!LV);if(LV)$('#sK').hidden=true;$('#vOpen').hidden=LV;$('#vW').textContent=LV?'التلفزيون':'الدولاب';$('#dTitle').textContent=K?'مكتب دراسة':'التسريحة';$('#chairL').textContent=K?'كرسي مكتب':'كرسي تسريحة';$('#pcTitle').textContent='عرض سعر · '+quoteTitle(Q)}
   $$('.seg,.sw').forEach(el=>el._sync&&el._sync());
   $('#sW').querySelectorAll('.g2,.f,.chk').forEach(x=>x.classList.toggle('off',!Q.w.on));$('#sB').querySelectorAll('.f').forEach(x=>x.classList.toggle('off',!Q.b.on));$('#sD').querySelectorAll('.f,.chk').forEach(x=>x.classList.toggle('off',!Q.d.on));
   finishMat(doorM,Q.w.door);finishMat(bodyM,Q.w.body);fabM.color.setHex(FAB[Q.b.fab][1]);
   build();
   const t=totals(Q);$('#total').textContent=f0(t.total)+' ريال';$('#lines').textContent=t.L.length+' قطع'+(t.dis?` · خصم ${f0(t.dis)}`:'')+(t.cpd?` · كوبون ${f0(t.cpd)}`:'')+(t.del?` · توصيل ${f0(t.del)}`:'');
-  const co=Q.cust.type==='co';$('#coBox').hidden=!co;$('#cNoteBox').hidden=!co;{const sp=(Q.cust.spec||'').trim();$('#cSpecOkBox').hidden=!sp;$('#cSpecN').textContent=sp?(Q.cust.specOk?'✓ مسجّل على '+(Q.cust.specName||myName||'المندوب')+' · يطلع في أمر التشغيل':'لازم تأكد مسؤوليتك عن الطلب قبل الحفظ'):'';$('#cSpecN').style.color=sp&&!Q.cust.specOk?'#a5402d':''}$('#cNameL').textContent=co?'الشخص المسؤول':'الاسم';$('#pCustomBox').hidden=Q.pay.terms!=='x';
+  const co=Q.cust.type==='co';$('#coBox').hidden=!co;$('#cNoteBox').hidden=!co;{const sp=(Q.cust.spec||'').trim();$('#cSpecOkBox').hidden=!sp;$('#cSpecN').textContent=sp?(Q.cust.specOk?'✓ مسجّل على '+(Q.cust.specName||myName||'المندوب')+' · يطلع في أمر التشغيل':'لازم تأكد مسؤوليتك عن الطلب قبل الحفظ'):'';$('#cSpecN').style.color=sp&&!Q.cust.specOk?'#a5402d':''}$('#cNameL').textContent=co?'الشخص المسؤول':'الاسم';$('#pCustomBox').hidden=Q.pay.terms!=='x';$('#pmBox').hidden=isBN(Q);$('#pmN').textContent={cash:'العميل يدفع كاش في المعرض.',pos:'العميل حاضر ويدفع على جهاز الشبكة: مدى أو فيزا أو Apple Pay بالجوال، كلها نفس الطريقة.',link:'العميل مو حاضر: ترسل له رابط ويدفع من جواله (Apple Pay أو مدى أو فيزا).',bank:'العميل يحوّل على حساب المؤسسة. تأكد من وصول الحوالة قبل التعميد.'}[Q.pay.method]||'';if(PMOLD[Q.pay.method])Q.pay.method=PMOLD[Q.pay.method];$('#plBox').hidden=Q.pay.method!=='link';
   const pct=t.sub?t.dis/t.sub*100:0,ok=disOk(t);$('#disN').textContent=(t.dis?`الخصم ${pct.toFixed(1)}% · `:'')+`الحد المسموح ${SELL.maxDisc}%`+(ok?'':' · الخصم أكبر من المسموح، العرض ما ينحفظ');$('#disN').style.color=ok?'':'#a5402d';
   const bn=isBN(Q);$('#bnplBox').hidden=!bn;$('#pPaid').disabled=bn;if(bn){$('#bnplL').textContent=`انقبلت عملية العميل في تطبيق ${BN[Q.pay.terms]}`;$('#bnplOk').checked=!!Q.pay.bnpl;const want=Q.pay.bnpl?t.total:0;if(+Q.pay.paid!==want){Q.pay.paid=want;$('#pPaid').value=want}}
-  renderDue(t);renderCp(t);renderWIn();renderLock(t);
+  renderDue(t);renderCp(t);renderWIn();renderLock(t);renderLay();renderRooms();$('#mediaBox').hidden=!isOrder();
   const py=payOf(Q,t);$('#payN').textContent=`المتبقي ${f0(py.rem)} ريال · ${PAYS[py.st]}`+(bn&&Q.pay.bnpl?` · ${BN[Q.pay.terms]} تحوّل المبلغ كامل للمحل`:'');
   const c=costOf(Q,t);$('#own').hidden=!c;if(c)$('#own').innerHTML=`للمالك بس · تكلفة الخامات <b>${f0(c.c)}</b> · العمولة <b>${f0(c.comm)}</b>${c.fee?` · رسوم ${BN[Q.pay.terms]} <b>${f0(c.fee)}</b>`:''} · الهامش <b>${f0(c.m)} ريال (${Math.round(c.pct)}%)</b> · الصافي بدون ضريبة <b>${f0(c.net)}</b>`;
   $('#qNo').textContent=qMeta?`عرض ${qMeta.no}`:'عرض جديد (ما انحفظ)';$('#qSt').hidden=!qMeta;if(qMeta)$('#qSt').value=qMeta.status;renderProd();
 }
-function quoteText(){const t=totals(Q),no=qMeta?qMeta.no:'',co=Q.cust.type==='co',py=payOf(Q,t),sc=SELL.co||{};return[(sc.name?sc.name+' · ':'')+'عرض سعر: غرفة نوم'+(no?' · '+no:''),[sc.phone?'جوال: '+sc.phone:'',sc.vat?'الرقم الضريبي: '+sc.vat:'',sc.cr?'س.ت: '+sc.cr:''].filter(Boolean).join(' · '),co&&Q.cust.coName?'العميل: '+Q.cust.coName+(Q.cust.vat?' (ر.ض '+Q.cust.vat+')':''):'',Q.cust.name?(co?'المسؤول: ':'العميل: ')+Q.cust.name:'',...t.L.map(l=>`- ${l[0]} (${l[1]}): ${f0(l[2])} ريال`),t.del?`- توصيل خارج الرياض: ${f0(t.del)} ريال`:'',t.dis?`- خصم: ${f0(t.dis)} ريال`:'',t.cpd?`- ${cpLabel(t.cp)}: خصم ${f0(t.cpd)} ريال`:'',`الإجمالي قبل الضريبة: ${f0(t.total/1.15)} ريال`,`ضريبة القيمة المضافة 15%: ${f0(t.total-t.total/1.15)} ريال`,`الإجمالي: ${f0(t.total)} ريال شامل الضريبة`,py.paid?`المدفوع: ${f0(py.paid)} ريال · المتبقي: ${f0(py.rem)} ريال`:'',(Q.cust.spec||'').trim()?`طلبات خاصة: ${Q.cust.spec.trim()}`:'',`الدفع: ${termsOf(Q,t)}`,`مدة التنفيذ والتركيب: ${daysOf(Q)}`,`شامل التوصيل والتركيب داخل الرياض. العرض صالح ${SELL.valid||7} أيام.`].filter(Boolean).join('\n')}
+function quoteText(){const t=totals(Q),no=qMeta?qMeta.no:'',co=Q.cust.type==='co',py=payOf(Q,t),sc=SELL.co||{};return[(sc.name?sc.name+' · ':'')+'عرض سعر: '+quoteTitle(Q)+(no?' · '+no:''),[sc.phone?'جوال: '+sc.phone:'',sc.vat?'الرقم الضريبي: '+sc.vat:'',sc.cr?'س.ت: '+sc.cr:''].filter(Boolean).join(' · '),co&&Q.cust.coName?'العميل: '+Q.cust.coName+(Q.cust.vat?' (ر.ض '+Q.cust.vat+')':''):'',Q.cust.name?(co?'المسؤول: ':'العميل: ')+Q.cust.name:'',...t.L.map((l,i)=>(l[3]&&(i===0||t.L[i-1][3]!==l[3])?`\n▪ ${l[3]}\n`:'')+`- ${l[0]} (${l[1]}): ${f0(l[2])} ريال`),t.del?`- توصيل خارج الرياض: ${f0(t.del)} ريال`:'',t.dis?`- خصم: ${f0(t.dis)} ريال`:'',t.cpd?`- ${cpLabel(t.cp)}: خصم ${f0(t.cpd)} ريال`:'',`الإجمالي قبل الضريبة: ${f0(t.total/1.15)} ريال`,`ضريبة القيمة المضافة 15%: ${f0(t.total-t.total/1.15)} ريال`,`الإجمالي: ${f0(t.total)} ريال شامل الضريبة`,py.paid?`المدفوع: ${f0(py.paid)} ريال · المتبقي: ${f0(py.rem)} ريال`:'',(Q.cust.spec||'').trim()?`طلبات خاصة: ${Q.cust.spec.trim()}`:'',`الدفع: ${termsOf(Q,t)}`+(pmOf(Q)&&!isBN(Q)?` · ${pmOf(Q)}`:''),`مدة التنفيذ والتركيب: ${daysOf(Q)}`,`شامل التوصيل والتركيب داخل الرياض. العرض صالح ${SELL.valid||7} أيام.`].filter(Boolean).join('\n')}
 async function copyText(el){try{await navigator.clipboard.writeText(quoteText());msg('انتسخ العرض، الصقه في الواتساب')}catch(e){msg('النسخ ما اشتغل في هذا المتصفح')}}
 const msg=t=>{$('#msg').textContent=t};
 $('#copy').onclick=copyText;$('#pcCopy').onclick=copyText;
 $('#show').onclick=()=>{const t=totals(Q),co=Q.cust.type==='co',py=payOf(Q,t),sc=SELL.co||{};$('#pcLogo').innerHTML=SELL.logo?`<img src="/_blob/${esc(SELL.logo)}" alt="توب ديكور" style="height:52px;max-width:180px;object-fit:contain">`:'<b style="font-size:22px;color:#b9773c">توب ديكور</b>';$('#pcSeller').innerHTML=`<div class="seller">${sc.name?`<b>${esc(sc.name)}</b><br>`:''}${[sc.phone?'جوال: <bdi dir="ltr">'+esc(sc.phone)+'</bdi>':'',sc.vat?'الرقم الضريبي: <bdi dir="ltr">'+esc(sc.vat)+'</bdi>':'',sc.cr?'السجل التجاري: <bdi dir="ltr">'+esc(sc.cr)+'</bdi>':''].filter(Boolean).join(' · ')}${sc.addr?'<br>'+esc(sc.addr):''}</div>`;$('#pcName').textContent=co?(Q.cust.coName||''):(Q.cust.name?'العميل: '+Q.cust.name:'');$('#pcCo').textContent=co?[Q.cust.cr?'س.ت '+Q.cust.cr:'',Q.cust.vat?'الرقم الضريبي '+Q.cust.vat:'',Q.cust.addr,Q.cust.name?'المسؤول: '+Q.cust.name:''].filter(Boolean).join(' · '):'';
   $('#pcTerms').textContent=((Q.cust.spec||'').trim()?`طلبات خاصة: ${Q.cust.spec.trim()} · `:'')+`الدفع: ${termsOf(Q,t)} · مدة التنفيذ والتركيب: ${daysOf(Q)} · شامل التوصيل والتركيب داخل الرياض · العرض صالح ${SELL.valid||7} أيام`;$('#pcNo').innerHTML=qMeta?'<bdi dir="ltr">'+esc(qMeta.no)+'</bdi>':'';$('#pcDate').textContent=new Date().toLocaleDateString('ar-SA-u-ca-gregory');
-  $('#pcRows').innerHTML=t.L.map(l=>`<tr><td>${esc(l[0])}</td><td>${esc(l[1])}</td><td class="n">${f0(l[2])}</td></tr>`).join('')+(t.del?`<tr><td>توصيل</td><td>خارج الرياض</td><td class="n">${f0(t.del)}</td></tr>`:'')+(t.dis?`<tr><td>خصم</td><td></td><td class="n"><bdi dir="ltr">−${f0(t.dis)}</bdi></td></tr>`:'')+(t.cpd?`<tr><td>خصم كوبون</td><td>${esc(cpLabel(t.cp))}</td><td class="n"><bdi dir="ltr">−${f0(t.cpd)}</bdi></td></tr>`:'');
-  $('#pcFoot').innerHTML=`<tr><td colspan="2">الإجمالي قبل الضريبة</td><td class="n">${f0(t.total/1.15)}</td></tr><tr><td colspan="2">ضريبة القيمة المضافة 15%</td><td class="n">${f0(t.total-t.total/1.15)}</td></tr><tr class="tot"><td colspan="2">الإجمالي</td><td class="n">${f0(t.total)} ريال</td></tr>`+(py.paid?`<tr><td colspan="2">المدفوع</td><td class="n">${f0(py.paid)}</td></tr><tr><td colspan="2">المتبقي</td><td class="n">${f0(py.rem)}</td></tr>`:'');$('#cust').hidden=false;$('#pcClose').focus()};
+  $('#pcRows').innerHTML=t.L.map((l,i)=>(l[3]&&(i===0||t.L[i-1][3]!==l[3])?`<tr><td colspan="3" style="font-weight:700;background:var(--soft);padding-top:8px">${esc(l[3])} · ${f0(t.L.filter(x=>x[3]===l[3]).reduce((a,x)=>a+x[2],0))} ريال</td></tr>`:'')+`<tr><td>${esc(l[0])}</td><td>${esc(l[1])}</td><td class="n">${f0(l[2])}</td></tr>`).join('')+(t.del?`<tr><td>توصيل</td><td>خارج الرياض</td><td class="n">${f0(t.del)}</td></tr>`:'')+(t.dis?`<tr><td>خصم</td><td></td><td class="n"><bdi dir="ltr">−${f0(t.dis)}</bdi></td></tr>`:'')+(t.cpd?`<tr><td>خصم كوبون</td><td>${esc(cpLabel(t.cp))}</td><td class="n"><bdi dir="ltr">−${f0(t.cpd)}</bdi></td></tr>`:'');
+  $('#pcFoot').innerHTML=`<tr><td colspan="2">الإجمالي قبل الضريبة</td><td class="n">${f0(t.total/1.15)}</td></tr><tr><td colspan="2">ضريبة القيمة المضافة 15%</td><td class="n">${f0(t.total-t.total/1.15)}</td></tr><tr class="tot"><td colspan="2">الإجمالي</td><td class="n">${f0(t.total)} ريال</td></tr>`+(py.paid?`<tr><td colspan="2">المدفوع</td><td class="n">${f0(py.paid)}</td></tr><tr><td colspan="2">المتبقي</td><td class="n">${f0(py.rem)}</td></tr>`+(pmOf(Q)&&!isBN(Q)?`<tr><td colspan="2">طريقة الدفع</td><td class="n">${pmOf(Q)}</td></tr>`:''):'');$('#cust').hidden=false;$('#pcClose').focus()};
 $('#pcClose').onclick=()=>$('#cust').hidden=true;$('#cust').addEventListener('click',e=>{if(e.target.id==='cust')$('#cust').hidden=true});
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#cust').hidden=true});
 $('#new').onclick=()=>{Q=blank();qId=null;qMeta=null;fill();refresh();msg('')};
@@ -625,7 +821,7 @@ $('#jDl').onclick=async()=>{const j=JS.find(x=>x.id===jobOpen);if(!j||!DL)return
   try{await DL.save({filename:'amr-tashgheel-'+String(j.no).replace(/[^0-9-]/g,'')+'.html',data:new Blob([html],{type:'text/html'})});$('#jMsg').textContent='افتح الملف في المتصفح واطبعه (كل قطعة في صفحة)'}catch(er){$('#jMsg').textContent='التنزيل ما تم'}};
 function prodState(){if(!qId||!qMeta)return[false,'احفظ العرض أول'];if(qMeta.status!=='won')return[false,'لازم العرض يكون "معمّد" (غيّر الحالة فوق)'];const t=totals(Q),py=payOf(Q,t),r=Q.pay.terms==='x'?0:(REQ[Q.pay.terms]||.5),need=Math.round(t.total*r);if(r===0?py.paid<=0:py.paid<need)return[false,`الدفعة المقدمة المطلوبة ${f0(r?need:1)} ريال · المدفوع ${f0(py.paid)}`];return[true,qMeta.job?`أمر ${qMeta.job} انرسل · تقدر تحدّثه`:'معمّد ومدفوع المقدم · جاهز للتشغيل']}
 function renderProd(){const [ok,tx]=prodState();$('#toProd').disabled=!ok||!canWrite||!db;$('#prodN').textContent=tx;$('#toProd').textContent=qMeta&&qMeta.job?'حدّث أمر التشغيل':'ارسل للتشغيل'}
-$('#toProd').onclick=async()=>{const [ok]=prodState();if(!ok||!db)return;$('#toProd').disabled=true;const jno=qMeta.job||('ت-'+String(qMeta.no||'').replace(/^ق-/,''));const body={no:jno,quoteId:qId,quoteNo:qMeta.no,byName:myName||'',spec:structuredClone(Q),name:(Q.cust.type==='co'?Q.cust.coName:Q.cust.name),sentAt:Date.now(),by:me||'',status:'cut',note:''};
+$('#toProd').onclick=async()=>{const [ok]=prodState();if(!ok||!db)return;$('#toProd').disabled=true;const jno=qMeta.job||('ت-'+String(qMeta.no||'').replace(/^ق-/,''));syncRooms();const body={no:jno,quoteId:qId,quoteNo:qMeta.no,byName:myName||'',spec:structuredClone(Q),name:(Q.cust.type==='co'?Q.cust.coName:Q.cust.name),sentAt:Date.now(),by:me||'',status:'cut',note:''};
   try{const ref=db.doc('jobs/'+qId),ex=await ref.get();if(ex.exists){const d=ex.data();body.status=d.status||'cut';body.note=d.note||'';body.sentAt=d.sentAt||body.sentAt}await ref.set(body);await db.doc('quotes/'+qId).update({job:jno,updatedAt:Date.now()});qMeta.job=jno;msg('انرسل للتشغيل: أمر '+jno+' (تلقاه في "أوامر التشغيل")')}catch(e){msg('ما انرسل، جرّب مرة ثانية')}renderProd()};
 function applyLogo(){const id=SELL.logo;['#logo','#logoPrev'].forEach(s=>{const im=$(s);if(id){im.src='/_blob/'+id;im.hidden=false}else im.hidden=true});$('#wm').hidden=!!id}
 
@@ -637,6 +833,10 @@ function renderDue(t){const d=dueOf(Q,t),el=$('#payDue');if(!d){el.innerHTML='<d
   el.innerHTML=`<div class="sub">${d.r===1?'المطلوب كامل عند التعميد':'المطلوب الآن عند التعميد ('+Math.round(d.r*100)+'%)'}</div><div class="big">${f0(d.now)} ريال</div>`+(d.later?`<div class="sub">والباقي ${f0(d.later)} ريال قبل التركيب</div>`:'')+(paid>0&&left>0?`<div class="sub" style="color:#a5402d">باقي من المقدم ${f0(left)} ريال</div>`:'')+(paid>=d.now&&paid>0?`<div class="sub" style="color:#2e7d4f">انستلم المقدم ✓</div>`:`<button class="btn" type="button" id="payFill">العميل دفع ${f0(d.now)} ريال</button>`)}
 $('#payDue').addEventListener('click',e=>{if(e.target.id!=='payFill')return;const d=dueOf(Q,totals(Q));if(!d)return;Q.pay.paid=d.now;$('#pPaid').value=d.now;refresh()});
 $('#bnplOk').addEventListener('change',e=>{Q.pay.bnpl=e.target.checked;refresh()});
+function payMsg(){const t=totals(Q),d=dueOf(Q,t),py=payOf(Q,t),amt=d?Math.max(0,d.now-py.paid)||py.rem:py.rem,sc=SELL.co||{},no=qMeta?qMeta.no:'';return[`السلام عليكم ${Q.cust.name||''}`.trim(),`${sc.name||'توب ديكور'} · ${no?'عرض رقم '+no+' · ':''}${quoteTitle(Q)}`,`المبلغ المطلوب: ${f0(amt)} ريال شامل الضريبة`,`رابط الدفع (Apple Pay / مدى / فيزا):`,(Q.pay.link||'').trim(),'شاكرين لك'].filter(Boolean).join('\n')}
+function plOk(){const u=(Q.pay.link||'').trim();if(!/^https:\/\/\S+$/.test(u)){$('#plN').textContent='الصق رابط الدفع أول (يبدأ بـ https://)';$('#plN').style.color='#a5402d';return false}$('#plN').style.color='';return true}
+$('#plCopy').onclick=async()=>{if(!plOk())return;try{await navigator.clipboard.writeText(payMsg());$('#plN').textContent='انسخت الرسالة ✓'}catch(e){$('#plN').textContent='ما قدرت أنسخ'}};
+$('#plWa').onclick=()=>{if(!plOk())return;let p=(Q.cust.phone||'').replace(/\D/g,'');if(p.startsWith('05'))p='966'+p.slice(1);else if(p.startsWith('5')&&p.length===9)p='966'+p;window.open('https://wa.me/'+p+'?text='+encodeURIComponent(payMsg()),'_blank','noopener')};
 const today=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
 function renderCp(t){const cp=Q.x.cp;$('#cpBtn').textContent=cp?'شيل':'طبّق';$('#xCode').disabled=!!cp;$('#cpN').style.color='';$('#cpN').textContent=cp?`${cpLabel(cp)} · خصم ${f0(t.cpd)} ريال`+(cp.min&&t.sub<cp.min?` · تنبيه: العرض أقل من ${f0(cp.min)}`:''):''}
 $('#cpBtn').onclick=()=>{if(Q.x.cp){Q.x.cp=null;$('#xCode').value='';refresh();return}const code=$('#xCode').value.trim().toUpperCase();const bad=m=>{$('#cpN').textContent=m;$('#cpN').style.color='#a5402d'};if(!code)return bad('اكتب كود الكوبون');
@@ -655,7 +855,7 @@ $('#cpSave').onclick=async()=>{const arr=[...$('#cpRows').querySelectorAll('tr')
 $('#cSpec').addEventListener('input',()=>{if(Q.cust.specOk){Q.cust.specOk=false;$('#cSpecOk').checked=false}});
 $('#cSpecOk').addEventListener('change',e=>{Q.cust.specOk=e.target.checked;Q.cust.specBy=e.target.checked?(me||''):'';Q.cust.specName=e.target.checked?(myName||''):'';refresh()});
 const hx=n=>'#'+(+n).toString(16).padStart(6,'0');
-function applyColors(){const L=Array.isArray(SELL.colors)&&SELL.colors.length?SELL.colors.map(c=>[c.name||'',parseInt(String(c.hex||'#cccccc').slice(1),16)||0xcccccc,c.wood?1:0,c.cat||'',c.sup||'',c.hid?1:0,c.en||'']):CAT0.map(c=>[...c]);CAT.length=0;L.forEach(c=>CAT.push(c));
+function applyColors(){const L=Array.isArray(SELL.colors)&&SELL.colors.length?SELL.colors.map(c=>[c.name||'',parseInt(String(c.hex||'#cccccc').slice(1),16)||0xcccccc,c.wood?1:0,c.cat||'',c.sup||'',c.hid?1:0,c.en||'']):CAT0.map(c=>[...c]);CAT.length=0;L.forEach(c=>CAT.push(c));CAT0.forEach(c=>{if(!CAT.some(x=>x[0]===c[0]))CAT.push([...c])});
   ['#swD','#swB'].forEach(id=>{const el=$(id);if(el._args)sw(el,...el._args)})}
 function clRow(c){return`<tr><td><input type="color" data-k="hex" value="${esc(hx(c[1]))}" aria-label="اللون"></td><td><input data-k="name" value="${esc(c[0])}" aria-label="الاسم"></td><td><input data-k="en" value="${esc(c[6]||'')}" dir="ltr" aria-label="الاسم بالإنجليزي"></td><td><input data-k="cat" value="${esc(c[3]||'')}" placeholder="MDF تايلندي" aria-label="الكتالوج"></td><td><input data-k="sup" value="${esc(c[4]||'')}" aria-label="المورد"></td><td><input type="checkbox" data-k="wood" ${c[2]?'checked':''} aria-label="عروق خشب"></td><td><input type="checkbox" data-k="hid" ${c[5]?'checked':''} aria-label="إخفاء"></td></tr>`}
 function clRender(){$('#clRows').innerHTML=CAT.map(clRow).join('')}
@@ -670,7 +870,7 @@ $('#wIn').addEventListener('click',e=>{const b=e.target.closest('button[data-k]'
 function isOrder(){if(!qId||!qMeta||qMeta.status!=='won')return false;const t=totals(Q),py=payOf(Q,t),r=Q.pay.terms==='x'?0:(REQ[Q.pay.terms]||.5);return r===0?py.paid>0:py.paid>=Math.round(t.total*r)}
 const ordNo=()=>'ط-'+String(qMeta&&qMeta.no||'').replace(/^ق-/,'');
 function renderLock(t){const ord=isOrder(),lock=ord&&!unlocked;
-  document.querySelectorAll('#form > .sec').forEach(el=>{if(el.id!=='sPay')el.inert=lock});
+  document.querySelectorAll('#form > .sec').forEach(el=>{if(el.id!=='sPay'&&el.id!=='sRooms')el.inert=lock});$('#rAdd').hidden=lock;
   ['#cType','#days'].forEach(()=>0);
   $('#lockB').hidden=!ord;if(ord)$('#lockB').innerHTML=`تحوّل لطلب ${esc(ordNo())} · العرض مقفل عن التعديل<small>تعمّد العرض ودفع العميل المقدم. تقدر تسجّل الدفعات والفواتير تحت.${admin?'':' للتعديل اطلب من المالك.'}</small>`+(admin?`<button class="btn" type="button" id="unlockB">${unlocked?'اقفل العرض':'فتح للتعديل (المالك)'}</button>`:'');
   $('#cancelQ').hidden=!qId||!qMeta||qMeta.status==='lost'||ord;if(!cancelArm)$('#cancelQ').textContent='إلغاء العرض';
@@ -678,17 +878,17 @@ function renderLock(t){const ord=isOrder(),lock=ord&&!unlocked;
 $('#lockB').addEventListener('click',e=>{if(e.target.id!=='unlockB')return;unlocked=!unlocked;refresh()});
 $('#cancelQ').onclick=async()=>{if(!qId||!db)return;if(!cancelArm){cancelArm=1;$('#cancelQ').textContent='متأكد؟ اضغط مرة ثانية للإلغاء';setTimeout(()=>{cancelArm=0;refresh()},5000);return}
   cancelArm=0;try{await db.doc('quotes/'+qId).update({status:'lost',updatedAt:Date.now()});qMeta.status='lost';msg('انلغى العرض '+(qMeta.no||''))}catch(e){msg('ما انلغى، جرّب مرة ثانية')}refresh()};
-function renderInv(t){$('#invQoy').hidden=!(admin&&MCP);const L=Q.inv||[],sum=L.reduce((a,x)=>a+(+x.amount||0),0),py=payOf(Q,t);
-  $('#invList').innerHTML=L.length?L.map((x,i)=>`<div class="invr"><span>فاتورة ${esc(INVK[x.kind]||'')}</span><b dir="ltr">${esc(x.no||'')}</b><span>${f0(x.amount)} ريال</span><span class="note">${esc(x.date||'')}</span><button type="button" data-i="${i}" aria-label="احذف الفاتورة">حذف</button></div>`).join(''):'<p class="note">ما فيه فواتير مسجّلة.</p>';
+function renderInv(t){$('#invQoy').hidden=!(admin&&MCP);$('#invQoyL').hidden=!(admin&&MCP);const L=Q.inv||[],sum=L.reduce((a,x)=>a+(+x.amount||0),0),py=payOf(Q,t);
+  $('#invList').innerHTML=L.length?L.map((x,i)=>`<div class="invr"><span>فاتورة ${esc(INVK[x.kind]||'')}</span><b dir="ltr">${esc(x.no||'')}</b><span>${f0(x.amount)} ريال</span><span class="note">${esc(x.date||'')}</span>${x.unpaid?'<span style="color:#a5402d;font-weight:700">بانتظار الدفع</span><button type="button" data-pd="'+i+'">انسدد</button>':(x.src==='qoyod'?'<span style="color:#2e7d4f">مدفوعة</span>':'')}<button type="button" data-i="${i}" aria-label="احذف الفاتورة">حذف</button></div>`).join(''):'<p class="note">ما فيه فواتير مسجّلة.</p>';
   const due=Math.max(0,Math.round(py.paid-sum));$('#invWarn').textContent=due>0?`مستلم ${f0(py.paid)} ريال والمفوتر ${f0(sum)} · باقي ${f0(due)} ريال بدون فاتورة ضريبية (لازم تطلع خلال 15 يوم من نهاية شهر الاستلام)`:(py.paid>0?'كل المبالغ المستلمة لها فواتير ✓':'');$('#invWarn').style.color=due>0?'#a5402d':'';
   if(document.activeElement!==$('#invAmt')&&!$('#invAmt').value)$('#invAmt').value=due||'';if(!$('#invDate').value)$('#invDate').value=today();
   $('#invKind').value=$('#invKind').dataset.touched?$('#invKind').value:(sum===0?'dep':(py.rem<=0?'final':'other'))}
 $('#invKind').addEventListener('change',e=>e.target.dataset.touched=1);
-$('#invList').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;Q.inv.splice(+b.dataset.i,1);refresh();msg('انحذفت. اضغط "احفظ العرض" لتثبيت التغيير')});
+$('#invList').addEventListener('click',e=>{const p=e.target.closest('button[data-pd]');if(p){const x=Q.inv[+p.dataset.pd];if(!x)return;x.unpaid=false;x.paidOn=today();const t=totals(Q);Q.pay.paid=Math.min(Math.round(t.total),(+Q.pay.paid||0)+(+x.amount||0));$('#pPaid').value=Q.pay.paid;if(!Q.pay.method)Q.pay.method='link';refresh();$('#save').click();$('#invQN').style.color='#2e7d4f';$('#invQN').textContent=`✓ انسجّل سداد ${f0(x.amount)} ريال. قيود يسجّل السداد تلقائياً لو كان عن طريق GetPaid، ولو دفع كاش أو شبكة سجّل سند القبض على الفاتورة في قيود`;return}const b=e.target.closest('button[data-i]');if(!b)return;Q.inv.splice(+b.dataset.i,1);refresh();msg('انحذفت. اضغط "احفظ العرض" لتثبيت التغيير')});
 $('#invAdd').onclick=()=>{const amt=+$('#invAmt').value,no=$('#invNo').value.trim();if(!no){msg('اكتب رقم الفاتورة من قيود');$('#invNo').focus();return}if(!(amt>0)){msg('اكتب مبلغ الفاتورة');$('#invAmt').focus();return}
   Q.inv=(Q.inv||[]).concat([{kind:$('#invKind').value,no,amount:Math.round(amt),date:$('#invDate').value||today()}]);$('#invNo').value='';$('#invAmt').value='';delete $('#invKind').dataset.touched;refresh();$('#save').click()};
 $('#invCopy').onclick=async()=>{const amt=+$('#invAmt').value||0,co=Q.cust.type==='co',k=$('#invKind').value,ex=amt/1.15;
-  const txt=[`فاتورة ${k==='dep'?'دفعة مقدمة':k==='final'?'نهائية':''} · ${qMeta?ordNo():''} (عرض ${qMeta?qMeta.no:''})`,`العميل: ${co?(Q.cust.coName||''):(Q.cust.name||'')}`,co&&Q.cust.vat?`الرقم الضريبي للعميل: ${Q.cust.vat}`:'',co&&Q.cust.cr?`سجل العميل: ${Q.cust.cr}`:'',co&&Q.cust.addr?`عنوان العميل: ${Q.cust.addr}`:'',`الجوال: ${Q.cust.phone||''}`,`نوع الفاتورة: ${co&&Q.cust.vat?'فاتورة ضريبية (منشأة)':'فاتورة ضريبية مبسطة (فرد)'}`,`البند: ${k==='dep'?'دفعة مقدمة عن ':''}غرفة نوم كاملة حسب عرض السعر ${qMeta?qMeta.no:''}`,`المبلغ قبل الضريبة: ${ex.toFixed(2)}`,`ضريبة 15%: ${(amt-ex).toFixed(2)}`,`الإجمالي: ${amt.toFixed(2)} ريال`].filter(Boolean).join('\n');
+  const txt=[`فاتورة ${k==='dep'?'دفعة مقدمة':k==='final'?'نهائية':''} · ${qMeta?ordNo():''} (عرض ${qMeta?qMeta.no:''})`,`العميل: ${co?(Q.cust.coName||''):(Q.cust.name||'')}`,co&&Q.cust.vat?`الرقم الضريبي للعميل: ${Q.cust.vat}`:'',co&&Q.cust.cr?`سجل العميل: ${Q.cust.cr}`:'',co&&Q.cust.addr?`عنوان العميل: ${Q.cust.addr}`:'',`الجوال: ${Q.cust.phone||''}`,`نوع الفاتورة: ${co&&Q.cust.vat?'فاتورة ضريبية (منشأة)':'فاتورة ضريبية مبسطة (فرد)'}`,`البند: ${k==='dep'?'دفعة مقدمة عن ':''}${quoteTitle(Q)} حسب عرض السعر ${qMeta?qMeta.no:''}`,`المبلغ قبل الضريبة: ${ex.toFixed(2)}`,`ضريبة 15%: ${(amt-ex).toFixed(2)}`,`الإجمالي: ${amt.toFixed(2)} ريال`].filter(Boolean).join('\n');
   try{await navigator.clipboard.writeText(txt);msg('انتسخت بيانات الفاتورة، الصقها في قيود')}catch(e){msg('النسخ ما اشتغل في هذا المتصفح')}};
 function coCheck(){const c=SELL.co||{},miss=[!c.name&&'اسم المؤسسة',!c.phone&&'الجوال',!c.vat&&'الرقم الضريبي',!c.cr&&'السجل التجاري'].filter(Boolean);$('#coWarn').textContent=miss.length?'ناقص: '+miss.join('، '):(c.vat&&!/^3\d{13}3$/.test(c.vat)?'تنبيه: الرقم الضريبي السعودي 15 رقم يبدأ وينتهي بـ 3':'');$('#coWarn').style.color=miss.length?'#a5402d':''}
 const QA='QoyodCLIAPI';
@@ -697,10 +897,13 @@ const zr=(action,params)=>MCP.callTool('Zapier','execute_zapier_read_action',{se
 const zw=(action,params)=>MCP.callTool('Zapier','execute_zapier_write_action',{selected_api:QA,action,params},{cache:false}).then(zpay);
 const first=p=>p&&(Array.isArray(p.results)?p.results[0]:(p.results||p));
 function zerr(e){const c=e&&e.code;return c==='server_not_connected'?'Zapier مو مربوط في حسابك. صِله من إعدادات Claude ← الموصّلات':c==='needs_reauth'?'سجّل دخول Zapier من جديد في إعدادات Claude ← الموصّلات':c==='approval_required'||c==='not_in_manifest'?'لازم توافق على استخدام Zapier من هذي الأداة (اضغط الزر مرة ثانية ووافق)':c==='tool_error'?'قيود رفض الطلب: '+String(e.message||'').slice(0,200):c==='server_unavailable'||c==='upstream_error'?'ما رد Zapier. قبل ما تعيد، افتح قيود وتأكد إن الفاتورة ما انصدرت':'ما انصدرت: '+(c||'خطأ غير معروف')}
-$('#invQoy').onclick=async()=>{if(!MCP||qBusy)return;const amt=Math.round(+$('#invAmt').value||0),co=Q.cust.type==='co',nm=(co?Q.cust.coName:Q.cust.name||'').trim(),k=$('#invKind').value,N=$('#invQN');
+function collectAmt(){const t=totals(Q),d=dueOf(Q,t),py=payOf(Q,t),open=(Q.inv||[]).filter(x=>x.unpaid).reduce((a,x)=>a+(+x.amount||0),0);const want=d?Math.max(0,d.now-py.paid):py.rem;return Math.max(0,Math.round(want-open))||Math.max(0,Math.round(py.rem-open))}
+const QBT=['أصدر الفاتورة في قيود','فاتورة برابط دفع GetPaid'];
+$('#invQoy').onclick=()=>qIssue(false);$('#invQoyL').onclick=()=>qIssue(true);
+async function qIssue(L){if(!MCP||qBusy)return;const B=L?$('#invQoyL'):$('#invQoy');if(L&&!$('#invAmt').value){const a=collectAmt();if(a)$('#invAmt').value=a}const amt=Math.round(+$('#invAmt').value||0),co=Q.cust.type==='co',nm=(co?Q.cust.coName:Q.cust.name||'').trim(),k=$('#invKind').value,N=$('#invQN');
   if(!(amt>0)){N.textContent='اكتب مبلغ الفاتورة';return}if(!nm){N.textContent='اسم العميل ناقص';return}
-  if(!qArm){qArm=1;N.style.color='';N.textContent=`بتنصدر فاتورة ${k==='dep'?'دفعة مقدمة':k==='final'?'نهائية':'دفعة'} في قيود: ${nm} · ${f0(amt)} ريال شامل الضريبة · مع سند قبض. الفاتورة تنرسل للهيئة وما تنحذف. اضغط الزر مرة ثانية للتأكيد`;$('#invQoy').textContent='أكّد الإصدار';setTimeout(()=>{if(qArm){qArm=0;$('#invQoy').textContent='أصدر الفاتورة في قيود';N.textContent=''}},15000);return}
-  qArm=0;qBusy=true;$('#invQoy').disabled=true;$('#invQoy').textContent='جاري الإصدار…';N.style.color='';
+  if(qArm!==(L?2:1)){qArm=L?2:1;$('#invQoy').textContent=QBT[0];$('#invQoyL').textContent=QBT[1];N.style.color='';N.textContent=`بتنصدر فاتورة ${k==='dep'?'دفعة مقدمة':k==='final'?'نهائية':'دفعة'} في قيود: ${nm} · ${f0(amt)} ريال شامل الضريبة · `+(L?'غير مدفوعة، وترسل رابط الدفع حقها للعميل':'مع سند قبض (العميل دفع)')+`. الفاتورة تنرسل للهيئة وما تنحذف. اضغط الزر مرة ثانية للتأكيد`;B.textContent='أكّد الإصدار';setTimeout(()=>{if(qArm){qArm=0;$('#invQoy').textContent=QBT[0];$('#invQoyL').textContent=QBT[1];N.textContent=''}},15000);return}
+  qArm=0;qBusy=true;B.disabled=true;B.textContent='جاري الإصدار…';N.style.color='';
   const cfg={...DEF_SELL.qoy,...(SELL.qoy||{})},d=today(),ref='BR-'+String(qMeta&&qMeta.no||'').replace(/^ق-/,'')+'-'+((Q.inv||[]).length+1);
   try{N.textContent='أدور على العميل في قيود…';let c=null;const ph=(Q.cust.phone||'').trim();
     const dg=x=>String(x||'').replace(/\D/g,'').slice(-9);if(ph){try{c=first(await zr('find_customer',{primary_contact_number:ph}));if(c&&dg(c.primary_contact_number)!==dg(ph))c=null}catch(e){if(e.code!=='tool_error')throw e}}
@@ -708,13 +911,72 @@ $('#invQoy').onclick=async()=>{if(!MCP||qBusy)return;const amt=Math.round(+$('#i
     if(!c||!c.id){N.textContent='أنشئ العميل في قيود…';c=first(await zw('create_customer',{name:nm,organization:co?nm:'',primary_contact_number:ph,tax_number:co?(Q.cust.vat||''):'',billing_city:'الرياض',billing_state:Q.cust.area||'',billing_address:co?(Q.cust.addr||''):''}))}
     if(!c||!c.id)throw{code:'tool_error',message:'ما قدرت أحدد العميل'};
     N.textContent='أصدر الفاتورة…';
-    const desc=`${k==='dep'?'دفعة مقدمة عن ':k==='final'?'الدفعة النهائية عن ':'دفعة عن '}غرفة نوم كاملة حسب عرض السعر ${qMeta?qMeta.no:''} (طلب ${ordNo()})`;
-    const r=await zw('create_invoice_with_receipt',{description:desc,issue_date:d,due_date:d,contact_id:+c.id,reference:ref,product_id:+cfg.product,unit_price:amt,quantity:1,inventory_id:+cfg.inv,tax_percentage:15,is_inclusive:true,receipt_reference:ref+'-R',amount:amt,date:d,account_id:+cfg.acc});
+    const desc=`${k==='dep'?'دفعة مقدمة عن ':k==='final'?'الدفعة النهائية عن ':'دفعة عن '}${quoteTitle(Q)} حسب عرض السعر ${qMeta?qMeta.no:''} (طلب ${ordNo()})`;
+    const due3=new Date(Date.now()+3*864e5).toISOString().slice(0,10);
+    const r=L?await zw('create_invoice',{description:desc,issue_date:d,due_date:due3,contact_id:+c.id,reference:ref,product_id:+cfg.product,unit_price:amt,quantity:1,inventory_id:+cfg.inv,tax_percentage:15,is_inclusive:true,payment_method:30}):await zw('create_invoice_with_receipt',{description:desc,issue_date:d,due_date:d,contact_id:+c.id,reference:ref,product_id:+cfg.product,unit_price:amt,quantity:1,inventory_id:+cfg.inv,tax_percentage:15,is_inclusive:true,receipt_reference:ref+'-R',amount:amt,date:d,account_id:Q.pay.method==='cash'?+(cfg.cash||7):+cfg.acc});
     const inv=(first(r)||{}).invoice||first(r)||{};
-    Q.inv=(Q.inv||[]).concat([{kind:k,no:String(inv.reference||ref),qid:inv.id||'',amount:amt,date:d,src:'qoyod'}]);$('#invAmt').value='';delete $('#invKind').dataset.touched;
-    refresh();$('#save').click();N.style.color='#2e7d4f';N.textContent=`✓ انصدرت الفاتورة ${inv.reference||ref} في قيود${inv.id?' (رقم '+inv.id+')':''} وانسجّلت في الطلب`}
+    Q.inv=(Q.inv||[]).concat([{kind:k,no:String(inv.reference||ref),qid:inv.id||'',amount:amt,date:d,src:'qoyod',pm:L?'link':(Q.pay.method||''),unpaid:L||undefined}]);if(L){Q.pay.method='link'}$('#invAmt').value='';delete $('#invKind').dataset.touched;
+    refresh();$('#save').click();N.style.color='#2e7d4f';N.textContent=`✓ انصدرت الفاتورة ${inv.reference||ref} في قيود${inv.id?' (رقم '+inv.id+')':''} وانسجّلت في الطلب`+(L?'. افتحها في قيود وانسخ رابط GetPaid، والصقه في خانة «رابط الدفع» فوق وأرسله للعميل. ولما يدفع اضغط «انسدد» جنب الفاتورة':'')}
   catch(e){N.style.color='#a5402d';N.textContent=zerr(e)}
-  qBusy=false;$('#invQoy').disabled=false;$('#invQoy').textContent='أصدر الفاتورة في قيود'};
+  qBusy=false;B.disabled=false;B.textContent=QBT[L?1:0]}
+/* ---------- client images & video ---------- */
+let CAP=false,MEDIA=[];
+function camSet(a,e,r,t,dOpen){az=a;el=e;rad=r;tgt.set(t[0],t[1],t[2]);doorT=dOpen;doors.forEach(p=>p.rotation.y=(p.userData.left?1:-1)*doorT*1.45);cam.position.set(tgt.x+rad*Math.cos(el)*Math.sin(az),tgt.y+rad*Math.sin(el),tgt.z+rad*Math.cos(el)*Math.cos(az));cam.lookAt(tgt);R.render(S,cam)}
+function lerpV(a,b,k){return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k,[0,1,2].map(i=>a[3][i]+(b[3][i]-a[3][i])*k)]}
+async function logoImg(){if(!SELL.logo)return null;const im=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=LOGOSRC()});if(!im)return null;
+  try{const c=document.createElement('canvas'),w=c.width=im.naturalWidth,h=c.height=im.naturalHeight,x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,w,h).data,bg=[d[0],d[1],d[2],d[3]];let x0=w,y0=h,x1=0,y1=0;
+    for(let y=0;y<h;y+=2)for(let X=0;X<w;X+=2){const i=(y*w+X)*4;if(Math.abs(d[i]-bg[0])+Math.abs(d[i+1]-bg[1])+Math.abs(d[i+2]-bg[2])+Math.abs(d[i+3]-bg[3])>60){if(X<x0)x0=X;if(X>x1)x1=X;if(y<y0)y0=y;if(y>y1)y1=y}}
+    if(x1<=x0||y1<=y0)return{img:im,bg:null};const m=Math.round(Math.max(x1-x0,y1-y0)*0.12);x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(w,x1+m);y1=Math.min(h,y1+m);const o=document.createElement('canvas');o.width=x1-x0;o.height=y1-y0;o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);
+    return{img:o,bg:bg[3]>200?`rgb(${bg[0]},${bg[1]},${bg[2]})`:null}}catch(e){return{img:im,bg:null}}}
+const LOGOSRC=()=>'/_blob/'+SELL.logo;
+function compose(ctx,W,H,lg,cap,end){ctx.drawImage(cv,0,0,W,H);const bh=Math.round(H*0.12),g=ctx.createLinearGradient(0,H-bh*1.6,0,H);g.addColorStop(0,'rgba(42,33,27,0)');g.addColorStop(1,'rgba(42,33,27,.78)');ctx.fillStyle=g;ctx.fillRect(0,H-bh*1.6,W,bh*1.6);
+  const fs=Math.round(H*0.04),co=(SELL.co&&SELL.co.name)||'توب ديكور',nm=(Q.cust.type==='co'?Q.cust.coName:Q.cust.name)||'';ctx.direction='rtl';ctx.textAlign='right';ctx.fillStyle='#fff';ctx.font=`700 ${fs}px "IBM Plex Sans Arabic",Tajawal,sans-serif`;ctx.fillText(cap||roomName(Q),W-fs,H-fs*1.9);ctx.font=`500 ${Math.round(fs*0.7)}px "IBM Plex Sans Arabic",Tajawal,sans-serif`;ctx.fillText([nm?'تصميم '+nm:'',co,qMeta&&qMeta.no?qMeta.no:''].filter(Boolean).join(' · '),W-fs,H-fs*0.8);
+  if(lg){const im=lg.img,lh=Math.round(H*0.17),lw=Math.min(W*0.3,lh*im.width/im.height),x0=W-lw-fs,y0=fs*0.8,p=Math.round(fs*0.25);ctx.fillStyle=lg.bg||'rgba(255,255,255,.9)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x0-p,y0-p,lw+2*p,lh+2*p,p*1.5);else ctx.rect(x0-p,y0-p,lw+2*p,lh+2*p);ctx.fill();ctx.drawImage(im,x0,y0,lw,lh)}
+  if(end>0){ctx.fillStyle=`rgba(245,240,232,${0.85*end})`;ctx.fillRect(0,0,W,H);ctx.globalAlpha=end;ctx.fillStyle='#2a211b';ctx.textAlign='center';ctx.font=`700 ${fs*1.5}px "IBM Plex Sans Arabic",Tajawal,sans-serif`;ctx.fillText(co,W/2,H*0.42);ctx.font=`500 ${fs}px "IBM Plex Sans Arabic",Tajawal,sans-serif`;ctx.fillText(nm?'شكراً لك '+nm+' · نبدأ التصنيع':'شكراً لاختياركم · نبدأ التصنيع',W/2,H*0.42+fs*1.8);const ph=SELL.co&&SELL.co.phone;if(ph)ctx.fillText('\u200E'+ph,W/2,H*0.42+fs*3.2);ctx.globalAlpha=1}}
+function capSize(W,H){R.setPixelRatio(1);R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix()}
+function capBegin(W,H,txt){CAP=true;const ov=document.createElement('div');ov.className='capov';ov.id='capov';ov.textContent=txt;fig.appendChild(ov);capSize(W,H);setOrbitBase();G.traverse(o=>{if(o.isSprite)o.visible=false})}
+function capEnd(){R.setPixelRatio(Math.min(devicePixelRatio,2));const w=fig.clientWidth,h=fig.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();doorTgt=0;doorT=0;[az,el,rad]=base.A;tgt.set(...base.A[3]);const o=$('#capov');if(o)o.remove();G.traverse(o=>{if(o.isSprite)o.visible=true});CAP=false}
+async function makeShots(lg,pre='',start=0,only=null){const W=2400,H=1500,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),A=base.A,T=base.T,Wv=base.W,out=[];
+  const list=[[A[0],A[1],A[2]*0.95,A[3],0,'التصميم الكامل'],[A[0]-1.1,0.3,A[2]*0.9,A[3],0,'زاوية ثانية'],[Wv[0],0.18,Wv[2]*1.1,Wv[3],1,isL(Q)?'ديكور التلفزيون':'الدولاب من الداخل'],[T[0],1.3,T[2]*0.95,T[3],0,'الغرفة من فوق']];
+  for(const [k,[a,e,r,t,d,cap0]] of list.entries()){if(only&&!only.includes(k))continue;const cap=(pre?pre+' · ':'')+cap0;camSet(a,e,r,t,d);compose(x,W,H,lg,cap,0);const b=await new Promise(res=>c.toBlob(res,'image/jpeg',0.9));out.push({name:cap,blob:b,file:'tasmeem-'+(start+out.length+1)+'.jpg'})}return out}
+const MUXER='https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.mjs';
+function vPlan(){const A=base.A,T=base.T,Wv=base.W,a0=[A[0]-0.7,A[1],A[2],A[3]],a1=[A[0]+0.9,A[1]*0.8,A[2]*0.9,A[3]],w1=[Wv[0],0.18,Wv[2]*1.1,Wv[3]],t1=[T[0],1.3,T[2]*0.95,T[3]],t2=[T[0]+0.8,1.3,T[2]*0.95,T[3]];
+  const ez=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,seg=(t,a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+  return t=>{let v,d=0,cap='',end=0;if(t<10){v=lerpV(a0,a1,ez(seg(t,0,10)));cap=roomName(Q)}else if(t<13){v=lerpV(a1,w1,ez(seg(t,10,13)));cap=isL(Q)?'ديكور التلفزيون':'الدولاب'}
+    else if(t<21){v=w1;d=t<17?ez(seg(t,13,16)):1-ez(seg(t,19,21));cap=isL(Q)?'ديكور التلفزيون':'الدولاب من الداخل'}else if(t<24){v=lerpV(w1,t1,ez(seg(t,21,24)));cap='الغرفة من فوق'}
+    else if(t<27.5){v=lerpV(t1,t2,ez(seg(t,24,27.5)));cap='الغرفة من فوق'}else{v=lerpV(t2,A,ez(seg(t,27.5,29)));cap=roomName(Q);end=ez(seg(t,28,29.3))}return{v,d,cap,end}}}
+async function makeVideo(lg,onT){const FPS=30,DUR=30;
+  if(window.VideoEncoder&&window.VideoFrame){try{return await makeVideoHQ(lg,onT,FPS,DUR)}catch(e){console.warn('HQ video failed',e)}}
+  const W=1280,H=720;capSize(W,H);const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),at=vPlan();
+  const mt=['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));if(!mt||!c.captureStream)throw new Error('nosupport');
+  const st=c.captureStream(FPS),rec=new MediaRecorder(st,{mimeType:mt,videoBitsPerSecond:8e6}),ch=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};const done=new Promise(r=>rec.onstop=r);
+  x.fillStyle='#f5f0e8';x.fillRect(0,0,W,H);rec.start(500);const t0=performance.now();
+  await new Promise(res=>{const step=()=>{const t=(performance.now()-t0)/1000,f=at(Math.min(t,DUR));camSet(f.v[0],f.v[1],f.v[2],f.v[3],f.d);compose(x,W,H,lg,f.cap,f.end);onT&&onT(t/DUR);if(t<DUR)requestAnimationFrame(step);else res()};requestAnimationFrame(step)});
+  rec.stop();await done;st.getTracks().forEach(k=>k.stop());const mp4=mt.startsWith('video/mp4');return{name:'فيديو التصميم',blob:new Blob(ch,{type:mp4?'video/mp4':'video/webm'}),file:'tasmeem-video.'+(mp4?'mp4':'webm')}}
+async function makeVideoHQ(lg,onT,FPS,DUR){const M=await import(MUXER);
+  const opts=[[1920,1080,'avc1.640028',7e6],[1920,1080,'avc1.4d0028',7e6],[1280,720,'avc1.42001f',5e6]];let cfg=null;
+  for(const [w,h,codec,br] of opts){const c={codec,width:w,height:h,bitrate:br,framerate:FPS,avc:{format:'avc'}};try{const r=await VideoEncoder.isConfigSupported(c);if(r&&r.supported){cfg=c;break}}catch(e){}}
+  if(!cfg)throw new Error('noconfig');const W=cfg.width,H=cfg.height;capSize(W,H);
+  const muxer=new M.Muxer({target:new M.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H,frameRate:FPS},fastStart:'in-memory'});let err=null;
+  const enc=new VideoEncoder({output:(ch,meta)=>muxer.addVideoChunk(ch,meta),error:e=>err=e});enc.configure(cfg);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),at=vPlan(),N=FPS*DUR;
+  for(let i=0;i<N;i++){if(err)throw err;const f=at(i/FPS);camSet(f.v[0],f.v[1],f.v[2],f.v[3],f.d);compose(x,W,H,lg,f.cap,f.end);
+    const fr=new VideoFrame(c,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});enc.encode(fr,{keyFrame:i%(FPS*2)===0});fr.close();
+    if(enc.encodeQueueSize>4)await new Promise(r=>{const w=()=>enc.encodeQueueSize>2?setTimeout(w,5):r();w()});if(i%10===0){onT&&onT(i/N);await new Promise(r=>setTimeout(r,0))}}
+  await enc.flush();enc.close();if(err)throw err;muxer.finalize();return{name:'فيديو التصميم',blob:new Blob([muxer.target.buffer],{type:'video/mp4'}),file:'tasmeem-video.mp4'}}
+function showMedia(){const o=$('#mediaOut');MEDIA.forEach(m=>{if(!m.url)m.url=URL.createObjectURL(m.blob)});const files=MEDIA.map(m=>new File([m.blob],m.file,{type:m.blob.type}));const canSh=!!(navigator.canShare&&navigator.canShare({files}));
+  o.innerHTML=MEDIA.map((m,i)=>m.blob.type.startsWith('video')?`<video src="${m.url}" controls playsinline muted></video>`:`<img src="${m.url}" alt="${esc(m.name)}">`).join('')+`<div class="acts">${canSh?'<button class="btn p" type="button" id="mShare">أرسل للعميل (واتساب وغيره)</button>':''}${DL?'<button class="btn" type="button" id="mSave">نزّل الملفات</button>':''}</div>`;o.hidden=false;
+  if(canSh)$('#mShare').onclick=async()=>{try{await navigator.share({files,title:roomName(Q),text:'تصميم '+roomName(Q)+((SELL.co&&SELL.co.name)?' · '+SELL.co.name:'')})}catch(e){if(e.name!=='AbortError')$('#mediaN').textContent='ما قدرت أفتح المشاركة. نزّل الملفات وأرسلها من الصور.'}};
+  if(DL)$('#mSave').onclick=async()=>{let n=0;for(const m of MEDIA){try{await DL.save({filename:m.file,data:m.blob});n++}catch(e){}}$('#mediaN').textContent=n?`نزلت ${n} ملفات. أرسلها للعميل من الصور أو الملفات.`:'ما قدرت أنزّل الملفات'};
+  if(!canSh&&!DL)$('#mediaN').textContent='اضغط مطوّل على الصورة أو الفيديو واحفظه، وبعدها أرسله للعميل.'}
+async function runMedia(vid){if(CAP)return;if(!isOrder()){$('#mediaN').textContent='يتفعّل بعد التعميد ودفع المقدم';return}const N=$('#mediaN');$('#mkMedia').disabled=$('#mkShots').disabled=true;MEDIA.forEach(m=>m.url&&URL.revokeObjectURL(m.url));MEDIA=[];
+  const lg=await logoImg();try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
+  try{if(isPk(Q)){syncRooms();const cur=Q.ri;MEDIA=[];for(let i=0;i<Q.rooms.length;i++){loadRoom(i);capBegin(2400,1500,'جاري تجهيز صور '+rTitle(Q,i)+'…');MEDIA.push(...await makeShots(lg,rTitle(Q,i),MEDIA.length,[0,2]));capEnd()}loadRoom(cur)}else{capBegin(2400,1500,'جاري تجهيز الصور…');MEDIA=await makeShots(lg);capEnd()}
+    if(vid){capBegin(1920,1080,'جاري تجهيز الفيديو…');try{MEDIA.push(await makeVideo(lg,p=>{const o=$('#capov');if(o)o.textContent='جاري تجهيز الفيديو… '+Math.min(100,Math.round(p*100))+'%'}))}catch(e){N.textContent=e.message==='nosupport'?'جهازك ما يدعم تسجيل الفيديو من المتصفح. الصور جاهزة.':'ما انسجل الفيديو. الصور جاهزة.'}capEnd()}
+    if(!N.textContent||vid)N.textContent=N.textContent||'جاهزة ✓';showMedia()}
+  catch(e){capEnd();N.textContent='ما قدرت أجهّز الصور'}
+  $('#mkMedia').disabled=$('#mkShots').disabled=false}
+$('#mkMedia').onclick=()=>{$('#mediaN').textContent='';runMedia(true)};$('#mkShots').onclick=()=>{$('#mediaN').textContent='';runMedia(false)};
 /* ---------- data ---------- */
 let QS=[],names={};
 $('#save').disabled=true;msg('جاري الاتصال…');
@@ -737,7 +999,7 @@ $('#save').onclick=async()=>{const t=totals(Q);const nm=(Q.cust.type==='co'?Q.cu
   if(!disOk(t)){msg(`الخصم أكبر من الحد المسموح (${SELL.maxDisc}%). اطلب موافقة المالك.`);$('#xDis').focus();return}
   const py=payOf(Q,t);
   $('#save').disabled=true;const now=Date.now();
-  const body={spec:structuredClone(Q),name:nm,type:Q.cust.type||'ind',phone:Q.cust.phone.trim(),total:Math.round(t.total),items:t.L.length,paid:Math.round(py.paid),rem:Math.round(py.rem),pay:py.st,updatedAt:now};
+  syncRooms();const body={spec:structuredClone(Q),name:nm,type:Q.cust.type||'ind',phone:Q.cust.phone.trim(),total:Math.round(t.total),items:t.L.length,paid:Math.round(py.paid),rem:Math.round(py.rem),pay:py.st,updatedAt:now};
   try{if(qId){await db.doc('quotes/'+qId).update(body);msg('انحفظ التعديل')}
     else{const ref=db.collection('quotes').doc();qMeta={no:nextNo(),status:'new'};await ref.set({...body,no:qMeta.no,status:'new',by:me||'',createdAt:now});qId=ref.id;msg('انحفظ العرض '+qMeta.no)}
     refresh()}catch(e){msg(e&&e.code==='invalid_argument'?'ما عندك صلاحية الحفظ. اطلب صلاحية "مساهم" من المالك.':e&&e.code==='quota_exceeded'?'المساحة امتلأت، احذف عروض قديمة.':'ما انحفظ، جرّب مرة ثانية')}
@@ -757,10 +1019,10 @@ function renderList(){if(!$('#v-list').classList.contains('on'))return;
 $('#qS').addEventListener('input',renderList);$('#qF').addEventListener('change',renderList);
 $('#qList').addEventListener('change',async e=>{const id=e.target.dataset.st;if(!id)return;try{await db.doc('quotes/'+id).update({status:e.target.value,updatedAt:Date.now()});if(qId===id&&qMeta){qMeta.status=e.target.value;refresh()}}catch(er){e.target.closest('td').append(' ما انحفظ')}});
 $('#qList').addEventListener('click',e=>{if(e.target.closest('select'))return;const tr=e.target.closest('tr[data-id]');if(!tr)return;const q=QS.find(x=>x.id===tr.dataset.id);if(!q||!q.spec)return;
-  const b0=blank(),sp=structuredClone(q.spec);Q={...b0,...sp,cust:{...b0.cust,...(sp.cust||{})},pay:{...b0.pay,...(sp.pay||{})}};qId=q.id;qMeta={no:q.no,status:q.status,job:q.job||''};unlocked=false;fill();tab('design');refresh();msg('فتحت العرض '+(q.no||''))});
+  const b0=blank(),sp=structuredClone(q.spec);Q={...b0,...sp,cust:{...b0.cust,...(sp.cust||{})},pay:{...b0.pay,...(sp.pay||{})},lay:sp.lay||{},lv:sp.lv||b0.lv};qId=q.id;qMeta={no:q.no,status:q.status,job:q.job||''};unlocked=false;fill();tab('design');refresh();msg('فتحت العرض '+(q.no||''))});
 
 /* prices (owner) */
-const PF=[['wM2.mel','دولاب ملبّس (للمتر²)'],['wM2.paint','دولاب مدهون (للمتر²)'],['wM2.egger','دولاب إيقر (للمتر²)'],['glass','إضافة أبواب زجاج (للمتر²)'],['led','إضافة ليد (للمتر²)'],...SIZES.map(s=>['bed.'+s,'سرير '+s+' منجّد']),['headWood','فرق رأس الخشب'],...DWS.map(s=>['dresser.'+s,'تسريحة '+s+' سم']),['ns','كومودينو (للحبة)'],['chair','كرسي تسريحة'],['drawer','درج داخلي إضافي (للدرج)'],['rail','تعليقة ملابس إضافية']];
+const PF=[['wM2.mel','دولاب ملبّس (للمتر²)'],['wM2.paint','دولاب مدهون (للمتر²)'],['wM2.egger','دولاب إيقر (للمتر²)'],['glass','إضافة أبواب زجاج (للمتر²)'],['led','إضافة ليد (للمتر²)'],...SIZES.map(s=>['bed.'+s,'سرير '+s+' منجّد']),['headWood','فرق رأس الخشب'],...DWS.map(s=>['dresser.'+s,'تسريحة '+s+' سم']),['ns','كومودينو (للحبة)'],['chair','كرسي تسريحة'],['drawer','درج داخلي إضافي (للدرج)'],['rail','تعليقة ملابس إضافية'],...KSIZES.map(s=>['kbed.'+s,'أطفال: سرير '+s+' منجّد']),['bunk.90','أطفال: سرير دورين 90'],['bunk.100','أطفال: سرير دورين 100'],['kheadWood','أطفال: فرق رأس الخشب'],...KDWS.map(s=>['desk.'+s,'أطفال: مكتب دراسة '+s+' سم']),['kchair','أطفال: كرسي مكتب'],['kshelf','أطفال: رف كتب وألعاب'],['tvM2.mel','صالة: ديكور تلفزيون ملبّس (للمتر²)'],['tvM2.paint','صالة: ديكور تلفزيون مدهون (للمتر²)'],['tvM2.egger','صالة: ديكور تلفزيون إيقر (للمتر²)'],['tvLed','صالة: ليد التلفزيون'],['tvSide','صالة: رفوف جانبية للتلفزيون'],['bkM2','صالة: مكتبة كتب (للمتر² من الواجهة)'],['dtable.4','صالة: طاولة طعام 4'],['dtable.6','صالة: طاولة طعام 6'],['dtable.8','صالة: طاولة طعام 8'],['dchair','صالة: كرسي طعام (للحبة)']];
 const gv=(o,p)=>p.split('.').reduce((x,k)=>x?.[k],o);
 function ptable(id,obj,extra){$(id).innerHTML='<tbody>'+[...PF,...(extra||[])].map(([p,t])=>`<tr><td>${t}</td><td class="n"><input type="number" step="any" data-p="${p}" value="${gv(obj,p)??''}" aria-label="${t}"></td></tr>`).join('')+'</tbody>'}
 const SETF=[['sQP','qoy.product',1],['sQI','qoy.inv',1],['sQA','qoy.acc',1],['sMax','maxDisc',1],['sValid','valid',1],['sDays','days'],['sCoName','co.name'],['sCoCr','co.cr'],['sCoVat','co.vat'],['sCoPh','co.phone'],['sCoAd','co.addr']];
